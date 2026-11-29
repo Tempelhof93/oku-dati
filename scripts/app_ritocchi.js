@@ -17,7 +17,8 @@ const UIX=(function(){
   let last="", popping=false, booted=false;
   const SUBS={tu:["plancia","profilo","ritratto","fuoco","lessico","scrittoio","dati"],
     bunka:["letture","stagioni","canzoni","dialetti","temi"],
-    jisho:["consulta","grammatica","lettura","accento","significato"],legami:["segni","luoghi"]};
+    jisho:["consulta","grammatica","lettura","accento","significato"],legami:["segni","luoghi"],
+    leggere:["1","2","3","4","5","6","7","8"]};
 
   /* ---------- indirizzo: #sezione oppure #sezione-pagina ---------- */
   function sub(v){ const m=MOD[v]; try{ return m&&m.sub?String(m.sub()||""):""; }catch(e){ return ""; } }
@@ -32,6 +33,7 @@ const UIX=(function(){
     const ok=SUBS[v]&&SUBS[v].includes(s);
     if(ok&&v==="tu"&&TU.go){ TU.go(s); return true; }
     if(ok&&v==="legami"&&EN.go){ EN.go(s); return true; }
+    if(ok&&v==="leggere"&&VO.go) VO.go(+s-1);
     if(ok&&v==="bunka"&&BK.go) BK.go(s);
     if(ok&&v==="jisho"&&DZ.go) DZ.go(["lettura","accento","significato"].includes(s)?{mode:"esercizio",qkind:s}:{mode:s});
     setView(v); return true;
@@ -97,7 +99,9 @@ const UIX=(function(){
     if(!k){ k=document.createElement("div"); k.id="uxKeys"; k.className="ux-keys glass"; k.hidden=true;
       k.setAttribute("role","dialog"); k.setAttribute("aria-modal","true"); k.setAttribute("aria-labelledby","uxKeysT");
       k.innerHTML='<h3 id="uxKeysT">Scorciatoie da tastiera</h3><dl>'+
-        '<dt><kbd>/</kbd></dt><dd>cerca nel dizionario</dd>'+
+        '<dt><kbd>/</kbd></dt><dd>cerca in tutta Oku</dd>'+
+        '<dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>negli esercizi: scegli la risposta</dd>'+
+        '<dt><kbd>Invio</kbd></dt><dd>negli esercizi: avanti</dd>'+
         ORD.map((v,i)=>'<dt><kbd>'+(i+1)+'</kbd></dt><dd>'+NOME[v]+'</dd>').join("")+
         '<dt><kbd>0</kbd></dt><dd>il tuo profilo</dd>'+
         '<dt><kbd>Alt</kbd> <kbd>←</kbd></dt><dd>indietro, come nel browser</dd>'+
@@ -124,7 +128,16 @@ const UIX=(function(){
     try{ if(TOUR.isOn()) return; }catch(err){}
     if(e.key==="?"){ e.preventDefault(); keys(!k||k.hidden); return; }
     if(k&&!k.hidden) return;
-    if(e.key==="/"){ e.preventDefault(); search(); return; }
+    if(e.key==="/"){ e.preventDefault(); try{ CERCA.open(); }catch(err){ search(); } return; }
+    try{ if(CERCA.isOn()) return; }catch(err){}
+    /* negli esercizi le cifre scelgono la risposta, e Invio va avanti */
+    const opts=[...document.querySelectorAll("#app .opt")].filter(b=>b.offsetParent);
+    if(opts.length&&/^[1-9]$/.test(e.key)){ const b=opts[+e.key-1]; if(b&&!b.disabled){ e.preventDefault(); b.click(); } return; }
+    if(e.key==="Enter"){ const a=document.activeElement;
+      if(a&&a!==document.body&&a.matches("button,a,summary,[tabindex]:not(#app)")) return;
+      const nx=["e_next","e_next2","l_next","o_next","dz_next"].map(id=>document.getElementById(id))
+        .find(b=>b&&b.offsetParent&&getComputedStyle(b).visibility!=="hidden"&&!b.disabled);
+      if(nx){ e.preventDefault(); nx.click(); } return; }
     if(/^[0-9]$/.test(e.key)){ const v=e.key==="0"?"tu":ORD[+e.key-1]; if(v){ e.preventDefault(); setView(v); } }
   }
 
@@ -137,6 +150,8 @@ const UIX=(function(){
       let f=false; try{ f=MM.fresh(); }catch(e){}
       more.classList.toggle("ux-dot",f&&v!=="mame"); }
     const now=document.getElementById("topNow"); if(now) now.textContent=NOME[v]||"";
+    try{ KJPOP.close(); CERCA.close(); }catch(e){}
+    try{ ROMA.pass(); }catch(e){}
     if(v!==last){ const a=document.getElementById("app");
       if(a&&last&&!calm()){ a.classList.remove("ux-in"); void a.offsetWidth; a.classList.add("ux-in"); }
       last=v; }
@@ -151,7 +166,8 @@ const UIX=(function(){
     document.addEventListener("click",e=>{
       const row=e.target.closest&&e.target.closest(".dz-row");
       requestAnimationFrame(()=>{ rails(false); sync(); if(row) requestAnimationFrame(cardInView); }); });
-    const o=new MutationObserver(()=>later(()=>rails(false)));
+    try{ KJPOP.init(); OFFLINE.init(); }catch(e){}
+    const o=new MutationObserver(()=>later(()=>{ rails(false); try{ ROMA.pass(); }catch(e){} }));
     ["nav","app"].forEach(id=>{ const el=document.getElementById(id); if(el) o.observe(el,{childList:true,subtree:true}); });
     addEventListener("resize",()=>later(()=>rails(true)));
     const h=location.hash.slice(1);

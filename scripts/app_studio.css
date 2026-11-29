@@ -1,0 +1,53 @@
+
+/* ===================== studio ===================== */
+/* romaji: un appoggio piccolo accanto al kana, mai al suo posto */
+.ro{font-family:var(--sans,inherit);font-style:normal;font-weight:400;font-size:.72em;letter-spacing:0;
+  color:var(--ink-3);margin-left:.15em;white-space:nowrap}
+.dz-kj small .ro{font-size:.92em;white-space:normal}
+.opt .ro{display:block;margin:.1rem 0 0}
+/* scheda di un kanji toccato in un testo */
+.bk-read,.bk-song,.bk-dia .jp,.dz-ja,.bk-wp{cursor:pointer}
+.kj-ring{position:fixed;z-index:59;border-radius:6px;pointer-events:none;
+  box-shadow:0 0 0 2px var(--ai-soft);background:color-mix(in srgb,var(--ai-soft) 14%,transparent)}
+.kj-pop{position:fixed;z-index:60;width:min(25rem,calc(100vw - 1.5rem));max-height:min(70vh,32rem);overflow:auto;
+  padding:1rem 1.05rem .8rem;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.kj-pop .dz-kj b{font-size:2.3rem}
+.kj-pop .bar{margin-top:.7rem;justify-content:flex-start;gap:.4rem;flex-wrap:wrap}
+.kj-x{position:absolute;top:.5rem;right:.5rem;width:2rem;height:2rem;padding:0;display:grid;place-items:center;font-size:1.1rem}
+.kj-pop .dz-kj{padding-right:2rem}
+.kj-sheet{left:.6rem;right:.6rem;width:auto;bottom:calc(5rem + env(safe-area-inset-bottom,0px));top:auto}
+@media (min-width:40.01rem){.kj-sheet{left:50%;right:auto;width:min(25rem,calc(100vw - 1.5rem));transform:translateX(-50%);bottom:auto;top:18vh}}
+@media (prefers-reduced-motion:no-preference){.kj-pop{animation:rise .2s cubic-bezier(.2,.7,.3,1)}}
+/* ricerca unica */
+.ck-wrap{position:fixed;inset:0;z-index:85;background:color-mix(in srgb,var(--paper) 45%,transparent);
+  display:flex;justify-content:center;align-items:flex-start;padding:12vh max(.75rem,env(safe-area-inset-left,0px)) 1rem}
+.ck-pal{width:min(36rem,100%);max-height:72vh;display:flex;flex-direction:column;padding:.8rem .8rem .55rem;
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.ck-pal .search{margin-bottom:.4rem}
+.ck-res{list-style:none;margin:0;padding:0;overflow-y:auto;min-height:3rem}
+.ck-g{font-size:.72rem;color:var(--ink-3);padding:.6rem .55rem .2rem}
+.ck-it{display:flex;align-items:baseline;gap:.7rem;padding:.5rem .55rem;border-radius:10px;cursor:pointer}
+.ck-it b{font-weight:500;flex:0 0 auto;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ck-it b.jp{font-family:var(--mincho);font-size:1.05rem}
+.ck-it span{font-size:.82rem;color:var(--ink-2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ck-it[aria-selected="true"]{background:var(--glass-2);box-shadow:inset 0 0 0 1px var(--ai-soft)}
+.ck-foot{margin:.4rem .3rem 0;font-size:.72rem;color:var(--ink-3)}
+.ck-foot kbd{font:inherit;font-size:.72rem;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:5px;padding:0 .3rem;background:var(--glass-2)}
+@media (max-width:40rem){.ck-wrap{padding-top:max(1rem,env(safe-area-inset-top,0px))}.ck-pal{max-height:calc(100vh - 7rem)}.ck-foot{display:none}}
+/* calendario dello studio */
+.cal{margin:.2rem 0 .3rem;max-width:34rem}
+.cal-leg{max-width:34rem}
+.cal-mesi,.cal-grid{display:grid;grid-template-columns:repeat(26,minmax(0,1fr));gap:3px}
+.cal-mesi span{font-size:.66rem;color:var(--ink-3);white-space:nowrap;overflow:visible;height:1rem}
+.cal-col{display:grid;grid-template-rows:repeat(7,auto);gap:3px}
+.cal-grid i,.cal-sc i{display:block;aspect-ratio:1;border-radius:3px;background:var(--track)}
+.cal-grid i.cal-f{background:none}
+.cal-1{background:color-mix(in srgb,var(--jade) 35%,var(--track))!important}
+.cal-2{background:color-mix(in srgb,var(--jade) 60%,var(--track))!important}
+.cal-3{background:color-mix(in srgb,var(--jade) 82%,var(--track))!important}
+.cal-4{background:var(--jade)!important}
+.cal-grid i.cal-oggi{box-shadow:0 0 0 1.5px var(--ink-3)}
+.cal-leg{display:flex;justify-content:space-between;gap:.8rem;flex-wrap:wrap;align-items:center}
+.cal-sc{display:inline-flex;align-items:center;gap:3px;font-size:.72rem;color:var(--ink-3)}
+.cal-sc i{width:.7rem}
+.ck-pal input::-webkit-search-cancel-button{display:none}

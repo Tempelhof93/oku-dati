@@ -24,6 +24,8 @@ CULTURA_CSS = (Path(__file__).parent / "app_cultura.css").read_text(encoding="ut
 UTENTE_JS = (Path(__file__).parent / "app_utente.js").read_text(encoding="utf-8")
 SITO_CLAUDE_JS = (Path(__file__).parent / "app_sito_claude.js").read_text(encoding="utf-8")
 SCRITTOIO_JS = (Path(__file__).parent / "app_scrittoio.js").read_text(encoding="utf-8")
+STUDIO_JS = (Path(__file__).parent / "app_studio.js").read_text(encoding="utf-8")
+STUDIO_CSS = (Path(__file__).parent / "app_studio.css").read_text(encoding="utf-8")
 RITOCCHI_JS = (Path(__file__).parent / "app_ritocchi.js").read_text(encoding="utf-8")
 RITOCCHI_CSS = (Path(__file__).parent / "app_ritocchi.css").read_text(encoding="utf-8")
 
@@ -160,13 +162,7 @@ const DZ=(function(){
       (w.a!=null?tono(w.r,w.a):'<p class="dz-s">accento: non presente nelle fonti</p>')+
       '<p class="dz-gl">'+(it?esc(it):(EN_OK()?enTag+esc(w.e||"")+" ":"")+'<small class="dz-s">· glossa italiana da scrivere</small>')+'</p>'+
       (w.s?'<p class="dz-s">fuori dalle liste JLPT · livello stimato dal kanji più difficile</p>':"")+
-      (kj.length?'<div class="dz-kjs">'+kj.map(c=>{ const o=K[c], gl=(KJ[c]&&KJ[c][1])||o.en||"";
-        return '<div class="dz-kj"><b class="jp">'+c+'</b><span><small>N'+o.lv+(o.st?" stimato":"")+
-          (o.on?" · "+esc(o.on):"")+(o.kun?" · "+esc(o.kun):"")+'</small><br>'+esc(gl)+
-          (o.o?'<br><small class="dz-o">字源'+(o.ot?" "+esc(o.ot):"")+": "+esc(o.o.split("\n")[0].slice(0,150))+'</small>'
-            :o.oe?'<br><small class="dz-o">字源 <i class="dz-en">en</i> '+esc(o.oe.split("\n")[0].slice(0,170))+'</small>':"")+
-          '</span><span class="dz-strk"><button class="cbtn" data-tr="'+c+'" data-f="'+(o.st?"estensione":"n"+o.lv)+
-          '" title="Ordine dei tratti">筆順</button><span></span></span></div>'; }).join("")+'</div>':"")+
+      (kj.length?'<div class="dz-kjs">'+kj.map(KJROW).join("")+'</div>':"")+
       (ex.length?'<div class="dz-ex">'+ex.map(e=>'<p><span class="dz-ja">'+esc(e[0])+'</span>'+
         (e[1]?'<br><span class="dz-tr">'+(e[2]==="en"?enTag:"")+esc(e[1])+'</span>':"")+
         '<br><small>'+fonte(e)+'</small></p>').join("")+'</div>':"")+
@@ -178,7 +174,10 @@ const DZ=(function(){
   let lvSeen=null;
   function start(){ let lv=5; try{ lv=LV(); }catch(e){}
     if(!grp||lvSeen!==lv){ grp=(est?"est-n":"n")+lv; lvSeen=lv; } }
-  function go(o){ if(o.mode) mode=o.mode; if(o.qkind) qkind=o.qkind; qz=null; }
+  function go(o){ if(o.mode) mode=o.mode; if(o.qkind) qkind=o.qkind; qz=null;
+    if(o.q!=null){ q=String(o.q); shown=60; open=null; gopen=null; }
+    if(o.open!=null){ if(mode==="grammatica") gopen=o.open; else open=o.open; }
+    if(o.all) Promise.all(groups().map(([g])=>load(g).catch(()=>null))).then(()=>{ if(view==="jisho") draw(); }); }
   /* ---------- esercizio: lettura (kanji → kana) e accento. Non servono glosse italiane.
      Ripetizione a scatole (Leitner, 0–5) salvata nei progressi dell'app: ST.d().dz["parola|lettura"]. */
   let mode="consulta", qz=null, qkind="lettura";
@@ -214,7 +213,7 @@ const DZ=(function(){
     const ok=String(v)===String(qz.ans), B=box(), key=qz.w.k+"|"+qz.w.r;
     B[key]=ok?Math.min(5,(B[key]??0)+1):0;
     const d=ST.d(); if(!d.dzg||typeof d.dzg!=="object") d.dzg={}; d.dzg[key]=grp.replace("est-","");  /* per i progressi per livello */
-    qz.done={v,ok}; try{ ST.save(); }catch(e){}
+    qz.done={v,ok}; try{ CAL.segna(); ST.save(); }catch(e){}
     play(qz.w); draw();
   }
   function drawQuiz(){
@@ -304,9 +303,10 @@ const DZ=(function(){
       return;
     }
     if(mode==="esercizio") return drawQuiz();
-    if(q){ const Q=q.toLowerCase(); items=[];
+    if(q){ const Q=q.toLowerCase(), RQ=/^[a-z' -]{2,}$/.test(Q)?Q.replace(/[' ]/g,""):null; items=[];
       groups().forEach(([g])=>{ if(!loaded[g]) return; words(g).forEach(w=>{
-        if(w.k.includes(q)||w.r.includes(q)||itOf(w).toLowerCase().includes(Q)||(w.e||"").toLowerCase().includes(Q))
+        if(w.k.includes(q)||w.r.includes(q)||itOf(w).toLowerCase().includes(Q)||(w.e||"").toLowerCase().includes(Q)||
+           (RQ&&ROMA.to(w.r).replace(/'/g,"")===RQ))
           items.push({w,g}); }); });
     } else items=words(grp).map(w=>({w,g:grp}));
     const nome=(groups().find(x=>x[0]===grp)||["",""])[1];
@@ -325,14 +325,7 @@ const DZ=(function(){
     app.innerHTML=h;
     app.querySelectorAll(".dz-row").forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; open=open===i?null:i; draw(); });
     app.querySelectorAll("[data-play]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); if(open!=null) play(items[open].w); });
-    /* 筆順: i tratti di KanjiVG disegnati uno dopo l'altro, sopra il carattere in trasparenza */
-    app.querySelectorAll("[data-tr]").forEach(b=>b.onclick=e=>{ e.stopPropagation();
-      const c=b.dataset.tr, box=b.nextElementSibling;
-      LOADJS("tratti-"+b.dataset.f).then(()=>{ const P=(window.OKU_TRATTI||{})[c];
-        box.innerHTML=P?'<svg class="dz-sv" viewBox="0 0 109 109" role="img" aria-label="Ordine dei tratti di '+esc(c)+'">'+
-          P.map(d=>'<path class="gh" d="'+esc(d)+'"/>').join("")+
-          P.map((d,i)=>'<path d="'+esc(d)+'" style="animation-delay:'+(i*.55).toFixed(2)+'s"/>').join("")+'</svg>'
-          :'<small class="dz-s">tratti non disponibili</small>'; }).catch(()=>{}); });
+    KJWIRE(app);   /* 筆順 */
     const m=$("dz_more"); if(m) m.onclick=()=>{ shown+=120; draw(); };
     const a=$("dz_all"); if(a) a.onclick=()=>{ a.disabled=true;
       Promise.all(groups().map(([g])=>load(g).catch(()=>null))).then(draw); };
@@ -420,7 +413,7 @@ PATCHES = [
      '    <button class="tab" role="tab" aria-controls="app" data-v="bunka" aria-selected="false"\n'
      '      title="文化 bunka — la cultura: stagioni, canzoni, temi">文化</button>\n'),
     ("/* ===================== router ===================== */",
-     UTENTE_JS.replace("__CONTI__", conti()) + SCRITTOIO_JS + CULTURA_JS + PREF_X + DZ + RITOCCHI_JS +
+     UTENTE_JS.replace("__CONTI__", conti()) + SCRITTOIO_JS + CULTURA_JS + PREF_X + DZ + STUDIO_JS + RITOCCHI_JS +
      "/* ===================== router ===================== */"),
     # la pagina utente: la plancia (prima pagina) e «Dati e dispositivi» accanto alle pagine che c'erano
     ('  let page="profilo";\n', '  let page="plancia";\n'),
@@ -482,7 +475,12 @@ PATCHES = [
      'diritti riservati · dati da fonti aperte: CC BY-SA 4.0 · <a href="COPYRIGHT.md">copyright</a> · '
      '<a href="LICENZE.md">fonti e licenze</a> · <a href="PRIVACY.md">privacy</a></p>'),
     # 5. stile (prima della chiusura del foglio di stile principale)
-    ("\n</style>\n</head>", "\n" + CSS + CULTURA_CSS + RITOCCHI_CSS + "</style>\n</head>"),
+    ("\n</style>\n</head>", "\n" + CSS + CULTURA_CSS + STUDIO_CSS + RITOCCHI_CSS + "</style>\n</head>"),
+    # Leggere: ogni volume ha il suo indirizzo (#leggere-3)
+    ('  return {nav,wireNav,draw,go(k){ i=k; }};', '  return {nav,wireNav,draw,go(k){ i=k; },sub:()=>String(i+1)};'),
+    # i giorni di studio restano per più di un anno: il calendario della plancia ne mostra sei mesi
+    ("    Object.keys(P.days).forEach(k=>{ if(t-(+k)>45) delete P.days[k]; });",
+     "    Object.keys(P.days).forEach(k=>{ if(t-(+k)>400) delete P.days[k]; });"),
     # ritocchi: dopo ogni cambio di sezione (barra in basso, indirizzo, pillole, dissolvenza)
     ('  window.scrollTo({top:0,behavior:"instant"});\n  markMame();\n}',
      '  window.scrollTo({top:0,behavior:"instant"});\n  markMame();\n  try{ UIX.after(v); }catch(e){}\n}'),
@@ -519,6 +517,10 @@ SITE_PATCHES = [
      '&family=Shippori+Mincho:wght@500;600&display=swap" rel="stylesheet">\n',
      '<link rel="stylesheet" href="font/font.css">\n'
      '<link rel="icon" href="icona.svg" type="image/svg+xml">\n'
+     '<link rel="manifest" href="manifest.webmanifest">\n'
+     '<link rel="apple-touch-icon" href="icona-180.png">\n'
+     '<meta name="theme-color" content="#E9DCCB" media="(prefers-color-scheme: light)">\n'
+     '<meta name="theme-color" content="#141A28" media="(prefers-color-scheme: dark)">\n'
      '<link rel="canonical" href="' + SITO + '">\n'
      '<meta property="og:type" content="website">\n'
      '<meta property="og:title" content="奥 Oku — il giapponese dall\'N5 all\'N1">\n'
@@ -566,6 +568,14 @@ def main():
                 sys.exit(f"ancora del sito trovata {site.count(old)} volte (attesa 1): {old[:70]!r}")
             site = site.replace(old, new)
     (APP / "index.html").write_text(site, encoding="utf-8")
+    # uso offline: il service worker porta la versione della pagina (cambia a ogni pubblicazione)
+    import hashlib, json
+    ver = hashlib.sha256(site.encode("utf-8")).hexdigest()[:12]
+    sw = (Path(__file__).parent / "app_sw.js").read_text(encoding="utf-8").replace("__V__", ver)
+    (APP / "sw.js").write_text(sw, encoding="utf-8")
+    dati = sorted(f for f in (APP / "dati").glob("*.js"))
+    (APP / "dati" / "elenco.json").write_text(json.dumps({"file": [f.name for f in dati],
+        "byte": sum(f.stat().st_size for f in dati)}, ensure_ascii=False), encoding="utf-8")
     print(f"app/index.html (sito) e work/artifact/index.html scritti da {src.name}: "
           f"{len(site.encode('utf-8')) / 1024:.0f} KB, {len(PATCHES)} + {len(SITE_PATCHES)} modifiche")
 

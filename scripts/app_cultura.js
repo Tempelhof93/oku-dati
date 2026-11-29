@@ -93,7 +93,7 @@ const BK=(function(){
         ' · <a href="'+esc(x.u)+'" target="_blank" rel="noopener">fonte</a></p></div>':"")).join("");
     if(list.length>shown) h+='<div class="bar"><span>'+shown+" di "+list.length+'</span><button class="btn quiet" id="bk_more">Altre</button></div>';
     $("app").innerHTML=panel("歌",list.length+" testi interi: 唱歌, 童謡, 民謡, 子守唄 — prima i più leggibili",h+
-      '<p class="foot">Testi di pubblico dominio da Aozora Bunko (青空文庫) e Wikisource, con i furigana originali.</p>');
+      '<p class="foot">Tocca un kanji del testo per vederne letture, significato e tratti. Testi di pubblico dominio da Aozora Bunko (青空文庫) e Wikisource, con i furigana originali.</p>');
     wireList(list.length);
   }
 
@@ -124,7 +124,7 @@ const BK=(function(){
     if(list.length>shown) h+='<div class="bar"><span>'+shown+" di "+list.length+'</span><button class="btn quiet" id="bk_more">Altri</button></div>';
     $("app").innerHTML=panel("読み物",(lsrc==="aozora"?"racconti per ragazzi di pubblico dominio, con i furigana originali":
       "voci di Wikipedia su Kyoto con la traduzione inglese del NICT, frase per frase")+
-      " · prima i testi dove conosci più kanji",h+'<p class="foot">La percentuale è la quota di kanji del testo che '+
+      " · prima i testi dove conosci più kanji",h+'<p class="foot">Tocca un kanji del testo per vederne letture, significato e tratti. La percentuale è la quota di kanji del testo che '+
       'appartengono ai livelli fino a quello scelto'+(lsrc==="aozora"?" (quelli con furigana contano come leggibili)":"")+
       '. Fonti: Aozora Bunko (pubblico dominio); NICT, «Japanese-English Bilingual Corpus of Wikipedia\'s Kyoto Articles», CC BY-SA 3.0.</p>');
     $("bk_src").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ lsrc=b.dataset.s; open=null; shown=60; draw(); });
@@ -209,8 +209,10 @@ const BK=(function(){
     try{ SAY.wire($("app")); linkAll($("app")); }catch(e){}
   }
   /* per la plancia: aprire una pagina, e il periodo dell'anno in corso */
-  function go(p){ page=p; open=null; tema=null; q=""; shown=60; }
+  /* dalla ricerca unica: anche un filtro già scritto, la voce da aprire, la fonte delle letture, un tema */
+  function go(p,o){ page=p; open=null; tema=null; q=""; shown=60;
+    if(o){ if(o.q!=null) q=String(o.q); if(o.open!=null) open=o.open; if(o.src) lsrc=o.src; if(o.tema) tema=o.tema; } }
   function oggi(){ const C=window.OKU_CAL; if(!C) return null; return C.sekki[current(C).i]; }
-  return {nav,wireNav,draw,go,oggi,sub:()=>page};
+  return {nav,wireNav,draw,go,oggi,sub:()=>page,nomi:()=>NOMI};
 })();
 

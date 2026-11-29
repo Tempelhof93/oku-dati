@@ -8,7 +8,8 @@
     {sel:"#app",t:"Comincia dalla Plancia",
      x:"Il cerchio con l'omino in alto a destra apre il tuo profilo, e la prima pagina è la <b>Plancia</b>. "+
        "Lì scegli fin dove studi, dall'N5 all'N1: la scelta vale per la mappa 縁, il dizionario, le letture e gli "+
-       "esercizi. Trovi cosa fare oggi, tutte le sezioni, e come vuoi i furigana, la voce e le glosse.",
+       "esercizi. Trovi cosa fare oggi, il calendario dei giorni in cui hai studiato, tutte le sezioni, e come vuoi i "+
+       "furigana, la voce, le glosse e il romaji (spento all'inizio: se lo accendi compare piccolo accanto al kana).",
      go:()=>{ try{ TU.go("plancia"); }catch(e){ setView("tu"); } }},
     {sel:"#app",t:"I volumi",
      x:"Ogni termine giapponese sottolineato a punti apre la scheda di quell'oggetto in 縁. "+
@@ -41,7 +42,8 @@
     {sel:"#nav",t:"文化 — la cultura",
      x:"読み物: racconti e articoli interi, ordinati per quanti kanji conosci, con i furigana originali. "+
        "季節: in che punto dell'anno sei, secondo i 24 periodi solari e le 72 microstagioni. "+
-       "歌: canzoni e filastrocche. 方言: il parlato dialettale con il giapponese standard accanto. テーマ: i temi.",
+       "歌: canzoni e filastrocche. 方言: il parlato dialettale con il giapponese standard accanto. テーマ: i temi. "+
+       "Nei testi, <b>tocca un kanji</b> per vederne letture, significato e ordine dei tratti.",
      go:()=>{ try{ BK.go("letture"); }catch(e){} setView("bunka"); }},
     {sel:".gstage",t:"縁 — i legami",
      x:"<b>縁</b>, <em>en</em>: il legame che fa sì che due cose si trovino insieme. Kanji, componenti, parole e "+
@@ -57,6 +59,7 @@
     {sel:"#t_page",t:"Dati e dispositivi",
      x:"I progressi restano nel tuo browser. Da qui puoi esportarli e importarli, e sul sito puoi tenerli "+
        "uguali su telefono e computer con un Gist privato del tuo GitHub, o attivare Claude con una tua chiave. "+
+       "Sul sito Oku funziona anche senza rete e si può installare come un'app. "+
        "Nessun cookie, nessuna statistica.",
      go:()=>{ try{ TU.go("dati"); }catch(e){ setView("tu"); } }},
     {get sel(){ try{ return UIX.phone()?".botbar":".tabs"; }catch(e){ return ".tabs"; } },t:"豆知識",
@@ -69,7 +72,8 @@
      go:()=>setView("leggere")},
     {sel:".userbtn",t:"La guida resta qui",
      x:"Puoi rivederla quando vuoi dal profilo, in «Chi sei». Ogni pagina ha il suo indirizzo, quindi il tasto "+
-       "Indietro del browser ti riporta dov'eri. Sul computer, il tasto <b>?</b> mostra le scorciatoie da tastiera. "+
+       "Indietro del browser ti riporta dov'eri. Il tasto <b>/</b> cerca in tutta Oku; <b>?</b> mostra le altre "+
+       "scorciatoie (negli esercizi: 1–4 per rispondere, Invio per andare avanti). "+
        "Buono studio: 頑張って!",
      go:()=>setView("leggere")}
   ];

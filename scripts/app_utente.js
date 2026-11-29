@@ -116,6 +116,8 @@ const PL=(function(){
       '<button class="pl-tile" data-go="bunka:stagioni" id="pl_sk"><small>季節</small><b class="jp">…</b><span>il periodo dell\'anno</span></button>'+
       '<button class="pl-tile" data-go="bunka:letture" id="pl_rd"><small>読み物</small><b>…</b><span>una lettura alla tua portata</span></button>'+
       '</div>';
+    /* il calendario: i giorni di studio degli ultimi sei mesi */
+    h+='<div class="sect">Il tuo studio <small>gli ultimi sei mesi</small></div>'+CAL.html();
     /* contenuti */
     h+='<div class="sect">Tutte le sezioni</div><div class="pl-grid">'+SEZ.map(([v,t,d])=>
       '<button class="pl-tile pl-sez" data-go="'+v+'"><b class="jp">'+t+'</b><span>'+esc(d)+'</span></button>').join("")+'</div>';
@@ -128,7 +130,9 @@ const PL=(function(){
         chip("furi","mai",FURI_MODE(),"mai")+'</div>'+
       '<p class="pm">Voce</p><div class="chipset chips">'+
         chip("voce","auto",VOCE(),"registrazioni quando ci sono")+chip("voce","sintetica",VOCE(),"sempre sintetica")+
-        chip("voce","dispositivo",VOCE(),"voce del dispositivo")+'</div>';
+        chip("voce","dispositivo",VOCE(),"voce del dispositivo")+'</div>'+
+      '<p class="pm">Romaji accanto alle letture in kana <small>(Hepburn; non sulle frasi né nei testi)</small></p>'+
+      '<div class="chipset chips">'+chip("roma",false,ROMA.on(),"no")+chip("roma",true,ROMA.on(),"sì, piccolo accanto al kana")+'</div>';
     /* progressi */
     h+='<div class="sect">Dove sei</div>'+
       (S?bar("N5 · carte",S.mat,null)+'<p class="pm">'+S.mat+' carte consolidate negli esercizi dei volumi · grado <span class="jp">'+
@@ -203,6 +207,7 @@ const PL=(function(){
           '<div class="bar"><span class="pm" id="cl_st"></span><button class="btn" id="cl_save">Salva e ricarica</button></div>';
       }
     }
+    h+=OFFLINE.view();
     h+='<div class="sect">Esportare e importare <small>un file con tutto: progressi, quaderno, profilo, preferenze</small></div>'+
       '<div class="bar"><button class="btn quiet" id="io_exp">Esporta</button><label class="btn quiet">Importa…'+
       '<input id="io_imp" type="file" accept="application/json,.json" hidden></label></div><p class="pm" id="io_st"></p>'+
@@ -211,6 +216,7 @@ const PL=(function(){
     return h+'</section>';
   }
   function wireDati(){
+    try{ OFFLINE.wire(); }catch(e){}
     const st=(id,t)=>{ const e=$(id); if(e) e.textContent=t; };
     if($("sy_go")) $("sy_go").onclick=async()=>{ const t=$("sy_tok").value.trim(); if(!t){ st("sy_st","Incolla prima il token."); return; }
       st("sy_st","Collego…"); try{ const who=await SYNC.connect(t); st("sy_st","Collegato come "+who); setView("tu"); }
