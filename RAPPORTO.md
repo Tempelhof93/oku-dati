@@ -1,6 +1,6 @@
 # RAPPORTO — conversione dati Oku
 
-Generato da `scripts/build.py` il 2026-11-28. Rilanciare lo script per rigenerarlo.
+Generato da `scripts/build.py` il 2026-11-29. Rilanciare lo script per rigenerarlo.
 
 Fonti (data del contenuto): kd2:2026-11-17 · krad:2023-08-09 · jmd:2026-11-09 · kanjium:2024-06-16 · waller-k:2026-02-27 · waller-v:2025-08-26 · jmdx:2026-11-17
 

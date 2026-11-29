@@ -4,6 +4,7 @@ Uso:  python -I -X utf8 scripts/pubblica.py "messaggio del commit"
       python -I -X utf8 scripts/pubblica.py --solo-app "messaggio"      (salta il repository oku-dati)
 
 Passi:
+  0. glosse.py     → le glosse dello Scrittoio (dal Gist) in glosse/it.json; build.py ed estensione.py le usano
   1. app_dati.py    → app/dati/, app/audio/, LICENZE.md
   2. app_integra.py → app/index.html (sito) e work/artifact/index.html (versione per claude.ai)
   3. git commit + push di app/ (repository «oku», pubblicato su GitHub Pages)
@@ -42,9 +43,14 @@ def push(repo: Path, msg: str) -> None:
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     msg = args[0] if args else "Aggiornamento dei dati e dell'app"
-    for s in ("app_dati.py", "app_integra.py"):
+    # 0. le glosse scritte nello Scrittoio (dal Gist) nell'archivio, poi i dati che le contengono
+    passi = ["glosse.py", "build.py", "estensione.py", "app_dati.py", "app_integra.py"]
+    if "--rapido" in sys.argv:        # solo l'app, senza riconvertire i dati
+        passi = ["app_dati.py", "app_integra.py"]
+    for s in passi:
         print(f"### {s}")
-        subprocess.run([sys.executable, "-I", "-X", "utf8", str(S / s)], cwd=ROOT, check=True)
+        args = ["5", "4", "3", "2", "1"] if s == "build.py" else []
+        subprocess.run([sys.executable, "-I", "-X", "utf8", str(S / s), *args], cwd=ROOT, check=True)
     print("### GitHub")
     push(ROOT / "app", msg)
     if "--solo-app" not in sys.argv:

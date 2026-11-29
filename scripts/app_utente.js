@@ -129,7 +129,8 @@ const PL=(function(){
       ["n5","n4","n3","n2","n1"].map(g=>bar("辞書 "+g.toUpperCase(),cons[g]||0,OKU_CONTI.gruppi[g]||0)).join("")+
       bar("読み物",letti,OKU_CONTI.letture)+
       '<div class="outs"><button class="cbtn" data-tp="ritratto">Ritratto completo</button>'+
-      '<button class="cbtn" data-tp="profilo">Chi sei</button><button class="cbtn" data-tp="dati">Dati e dispositivi</button></div>';
+      '<button class="cbtn" data-tp="profilo">Chi sei</button><button class="cbtn" data-tp="scrittoio">Scrittoio</button>'+
+      '<button class="cbtn" data-tp="dati">Dati e dispositivi</button></div>';
     if(OKU_SITO&&SYNC.on()) h+='<p class="pm">Sincronizzato con GitHub'+(SYNC.status()?" · "+esc(SYNC.status()):"")+'</p>';
     return h+'</section>';
   }

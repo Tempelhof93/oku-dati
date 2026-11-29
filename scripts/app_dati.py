@@ -23,6 +23,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from copertura import js_object  # noqa: E402
 from vocabolario import EST, EST_LIVELLI, est_file, records, waller  # noqa: E402
+import glosse  # noqa: E402
+GL = glosse.load()
 
 ROOT = Path(__file__).resolve().parents[1]
 D = ROOT / "data"
@@ -67,7 +69,7 @@ def main():
     orig_en = json.loads(oe_p.read_text(encoding="utf-8")).get("origini", {}) if oe_p.exists() else {}
     K = {}
     for k, m in meta.items():
-        rec = {"lv": m["lv"], "en": "; ".join(m.get("en", [])[:4]), "on": "、".join(m.get("on", [])),
+        rec = {"lv": m["lv"], "it": glosse.kanji(GL, k), "en": "; ".join(m.get("en", [])[:4]), "on": "、".join(m.get("on", [])),
                "kun": "、".join(m.get("kun", [])), "tr": m.get("tratti")}
         if m.get("st"):
             rec["st"] = 1
@@ -178,6 +180,41 @@ def main():
         w(OUT / f"esempi-{name}.js", f"/* Oku — frasi d'esempio {name}: Tatoeba (CC BY 2.0 FR, autore per frase) e "
           "corpus NICT di Kyoto (CC BY-SA 3.0) */\n"
           f"(window.OKU_ESEMPI=window.OKU_ESEMPI||{{}})[{js(name)}]=" + js(E) + ";\n")
+    # ---------------------------------------------------------------- per lo Scrittoio: revisione e accento
+    import csv as _csv
+    camp = []
+    rp = ROOT / "REVISIONE-campione.tsv"
+    if rp.exists():
+        with rp.open(encoding="utf-8") as f:
+            for i, r in enumerate(_csv.DictReader(f, delimiter="\t")):
+                camp.append({"id": f"{r['blocco']}|{r['voce']}", "b": r["blocco"], "lv": r["livello"], "v": r["voce"],
+                             "d": r["dati"], "f": r["fonte"]})
+    disc = []
+    dp = ROOT / "discrepanze.md"
+    if dp.exists():   # | 弟 おとうと | Wikizionario [0] | Kanjium «4» → 4 | …
+        for m in re.finditer(r"^\| (\S+) (\S+) \| Wikizionario \[([\d, ]+)\] \| Kanjium «([^»]+)» → (\d+) \|",
+                             dp.read_text(encoding="utf-8"), re.M):
+            disc.append({"k": m.group(1), "r": m.group(2), "kj": int(m.group(5)), "kjr": m.group(4),
+                         "wt": [int(x) for x in m.group(3).split(",")], "g": "liste JLPT"})
+    ep = EST / "_RIEPILOGO.md"
+    if ep.exists():   # - 新体 しんたい: Kanjium «0» → 0, Wikizionario [1]
+        for m in re.finditer(r"^- (\S+) (\S+): Kanjium «([^»]+)» → (\d+), Wikizionario \[([\d, ]+)\]",
+                             ep.read_text(encoding="utf-8"), re.M):
+            disc.append({"k": m.group(1), "r": m.group(2), "kj": int(m.group(4)), "kjr": m.group(3),
+                         "wt": [int(x) for x in m.group(5).split(",")], "g": "estensione"})
+    alt_p = D / "audio" / "tts-alt.json"
+    alt = json.loads(alt_p.read_text(encoding="utf-8")) if alt_p.exists() else {}
+    (APP / "audio" / "alt").mkdir(parents=True, exist_ok=True)
+    for x in disc:
+        x["au"] = {}
+        for n, rel in (alt.get(f"{x['k']}|{x['r']}") or {}).items():
+            src = ROOT / rel
+            if src.exists():
+                shutil.copy2(src, APP / "audio" / "alt" / src.name)
+                x["au"][n] = src.name
+    w(OUT / "revisione.js", "/* Oku — per lo Scrittoio: campione di revisione e discordanze di accento (Kanjium ↔ Wikizionario) */\n"
+      "window.OKU_REV=" + js({"campione": camp, "accento": disc}) + ";\n")
+
     # ---------------------------------------------------------------- prefetture (per la carta del Giappone)
     pf = D / "geografia" / "prefetture.json"
     if pf.exists():

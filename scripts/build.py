@@ -32,6 +32,9 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import glosse  # noqa: E402  le glosse italiane scritte da Giorgio (glosse/it.json): si leggono, non si inventano
+G = glosse.load()
 SRC = ROOT / "sources"
 OUT = ROOT / "data"
 WORK = ROOT / "work"
@@ -282,7 +285,7 @@ def build_kanji(c: Ctx, n: int, rep: dict) -> dict:
         if k not in c.kd2:
             continue  # una riga mancante è accettabile, una inventata no
         x = c.kd2[k]
-        KJ[k] = [0, "", n]
+        KJ[k] = [0, glosse.kanji(G, k), n]
         META[k] = {"src": S_KD2, "lv_src": S_WK, "en": x["en"], "on": x["on"], "kun": x["kun"],
                    "tratti": x["tratti"], "grado": x["grado"], "freq": x["freq"], "jlpt_old": x["jlpt_old"]}
         if k in c.krad:
@@ -325,7 +328,7 @@ def build_vocab(c: Ctx, n: int, rep: dict, disc: list) -> list[dict]:
         en = "; ".join(g["text"] for g in ss[0]["gloss"])
         en_long = " ".join(f"{j + 1}) " + "; ".join(g["text"] for g in s["gloss"]) for j, s in enumerate(ss[:3]))
         pri = c.pri.get(e["id"], {}).get(k or r, [])
-        bank.append({"k": k or r, "r": r, "m": "", "v": 0, "lv": n, "en": en, "src": S_JMD, "lv_src": S_WV,
+        bank.append({"k": k or r, "r": r, "m": glosse.parola(G, k or r, r), "v": 0, "lv": n, "en": en, "src": S_JMD, "lv_src": S_WV,
                      "id": e["id"], "_en_long": en_long, "_pos": ss[0]["partOfSpeech"],
                      "_uk": "uk" in ss[0]["misc"], "_pri": pri, "_ord": i})
     rep["vocab_waller"] = len(c.wv[n])
@@ -779,19 +782,25 @@ def main() -> None:
                   ["parola", "lettura", "significato_en", "frequenza", "nota",
                    "rif_it_wikizionario (solo riferimento, per pagina: può mescolare significati)", "glossa_it"],
                   [[b["k"], b["r"], b["_en_long"], " ".join(b["_pri"]),
-                    "di solito scritta in kana" if b["_uk"] else "", "; ".join(rif_it.get(b["k"], [])), ""]
+                    "di solito scritta in kana" if b["_uk"] else "", "; ".join(rif_it.get(b["k"], [])), b["m"]]
                    for b in bank])
         ks = sorted(K["META"], key=lambda k: (K["META"][k]["freq"] or 9999, k))
         write_tsv(ROOT / f"glosse-kanji-da-scrivere-N{n}.tsv",
                   ["kanji", "on", "kun", "significato_en", "frequenza_rango", "tratti", "glossa_it"],
                   [[k, "、".join(K["META"][k]["on"]), "、".join(K["META"][k]["kun"]), "; ".join(K["META"][k]["en"]),
-                    K["META"][k]["freq"] or "", K["META"][k]["tratti"], ""] for k in ks])
+                    K["META"][k]["freq"] or "", K["META"][k]["tratti"], glosse.kanji(G, k)] for k in ks])
 
     all_bank = [b for L in levels.values() for b in L["bank"]]
     write_relations(c, all_bank)
     write_kanji_words(all_bank)
     acc_rep = {}
     acc = build_accent(c, all_bank, acc_rep)
+    # le scelte dell'autore sulle discordanze di accento (Scrittoio → glosse/it.json) prevalgono
+    for a in acc:
+        ch = G["accento"].get(f"{a['b']['k']}|{a['b']['r']}")
+        if ch and isinstance(ch.get("n"), int):
+            a["n"], a["how"], a["verificato"] = ch["n"], "scelta dell'autore fra Kanjium e Wikizionario", "autore"
+            a.pop("wikt", None)
     write_regional_accents(all_bank, acc)
     homophone_groups = write_tono([a for a in acc if a["b"]["lv"] not in VOCAB_GIA_IN_OKU])
     for n in VOCAB_GIA_IN_OKU & set(levels):

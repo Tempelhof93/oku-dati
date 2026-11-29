@@ -47,3 +47,17 @@
 .pl-tile b.jp{font-family:var(--mincho);font-weight:500}
 .pl-tile span{font-size:.8rem;color:var(--ink-2);line-height:1.4}
 .pl-sez b{font-size:1.1rem}
+
+/* scrittoio */
+.sc-card{border:1px solid var(--line-2);background:var(--glass-2);border-radius:14px;padding:1rem 1.05rem;margin:.6rem 0}
+.sc-in{margin:.9rem 0 .2rem}
+.sc-in input{font-size:1.05rem}
+.sc-acc{display:grid;gap:.4rem;margin-top:.5rem}
+.sc-opt{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;border:1px solid var(--line-2);border-radius:11px;padding:.45rem .7rem}
+.sc-opt.on{border-color:var(--jade);background:var(--ok-bg)}
+.sc-opt small{flex:1;color:var(--ink-3);font-size:.76rem;min-width:6rem}
+.sc-rev{border-bottom:1px solid var(--line-2);padding:.6rem 0}
+.sc-rev.fatto{opacity:.6}
+.sc-rev p{margin:0 0 .3rem}
+.sc-nota{flex:1;min-width:8rem;border:1px solid var(--line-2);background:var(--glass);color:var(--ink);border-radius:999px;
+  padding:.3rem .8rem;font:inherit;font-size:.84rem}

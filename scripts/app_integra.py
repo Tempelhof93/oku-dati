@@ -23,6 +23,7 @@ CULTURA_JS = (Path(__file__).parent / "app_cultura.js").read_text(encoding="utf-
 CULTURA_CSS = (Path(__file__).parent / "app_cultura.css").read_text(encoding="utf-8")
 UTENTE_JS = (Path(__file__).parent / "app_utente.js").read_text(encoding="utf-8")
 SITO_CLAUDE_JS = (Path(__file__).parent / "app_sito_claude.js").read_text(encoding="utf-8")
+SCRITTOIO_JS = (Path(__file__).parent / "app_scrittoio.js").read_text(encoding="utf-8")
 
 
 def conti() -> str:
@@ -78,7 +79,7 @@ KANJI_MERGE = r"""
    Le scomposizioni nuove vengono da KRADFILE; quelle già scritte in Oku non si toccano. */
 if(window.OKU_KANJI){
   Object.entries(OKU_KANJI).forEach(([k,o])=>{
-    if(!KJ[k]) KJ[k]=[0,o.en?"en: "+o.en:"",o.lv];
+    if(!KJ[k]) KJ[k]=[0,o.it||(o.en?"en: "+o.en:""),o.lv];
     if(o.c&&!COMP[k]) COMP[k]=o.c.filter(p=>p!==k);
   });
 }
@@ -106,7 +107,7 @@ const DZ=(function(){
   /* la glossa italiana: quella del record o, per l'N5, quella già scritta nel banco di Oku */
   let bankM=null;
   const itOf=w=>{ if(!bankM){ bankM={}; try{ BANK.forEach(b=>{ if(!bankM[b.k]) bankM[b.k]=b.m; }); }catch(e){} }
-    return w.m||bankM[w.k]||""; };
+    return w.m||SC.glossa(w.k,w.r)||bankM[w.k]||""; };   /* la glossa: dei dati, dello Scrittoio, del banco N5 */
   const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z"/>'+
     '<path d="M15.8 9.1a4 4 0 0 1 0 5.8"/><path d="M18.4 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>';
   function ruby(w){
@@ -182,7 +183,7 @@ const DZ=(function(){
   const box=()=>{ const d=ST.d(); if(!d.dz||typeof d.dz!=="object") d.dz={}; return d.dz; };
   const shuffle=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
   function pickWord(){
-    const B=box(), ws=words(grp).filter(w=>w.k!==w.r&&(qkind==="lettura"||w.a!=null));
+    const B=box(), ws=words(grp).filter(w=>w.k!==w.r&&(qkind==="lettura"||(qkind==="accento"&&w.a!=null)||(qkind==="significato"&&itOf(w))));
     if(!ws.length) return null;
     /* prima le parole mai viste o in scatola bassa; un po' di caso perché l'ordine non si impari */
     const scored=ws.map(w=>({w,s:(B[w.k+"|"+w.r]??-1)+Math.random()*1.6})).sort((a,b)=>a.s-b.s);
@@ -196,6 +197,10 @@ const DZ=(function(){
       const opts=[w.r], add=x=>{ if(opts.length<4&&!opts.includes(x.r)) opts.push(x.r); };
       shuffle(near).forEach(add); shuffle(pool).forEach(add);
       qz={w,opts:shuffle(opts),ans:w.r,done:null};
+    } else if(qkind==="significato"){   /* serve la glossa italiana: le parole senza non entrano */
+      const it=itOf(w), opts=[it];
+      shuffle(words(grp).map(itOf).filter(Boolean)).forEach(g=>{ if(opts.length<4&&!opts.includes(g)) opts.push(g); });
+      qz={w,opts:shuffle(opts),ans:it,done:null};
     } else {
       const n=moras(w.r).length, cand=[w.a];
       shuffle([...Array(n+1).keys()]).forEach(p=>{ if(cand.length<Math.min(4,n+1)&&!cand.includes(p)) cand.push(p); });
@@ -215,14 +220,14 @@ const DZ=(function(){
     if(!qz) newQuiz();
     const B=box(), ws=words(grp).filter(w=>w.k!==w.r), sapute=ws.filter(w=>(B[w.k+"|"+w.r]||0)>=3).length;
     const nome=(groups().find(x=>x[0]===grp)||["",""])[1];
-    let h='<section class="panel glass"><h1>'+(qkind==="lettura"?"Come si legge?":"Dove scende la voce?")+'</h1>'+
+    let h='<section class="panel glass"><h1>'+(qkind==="lettura"?"Come si legge?":qkind==="significato"?"Che cosa vuol dire?":"Dove scende la voce?")+'</h1>'+
       '<p class="kicker">'+(est?"estensione · ":"")+nome+' · '+sapute+' su '+ws.length+' parole consolidate</p>';
     if(!qz){ app.innerHTML=h+'<p class="empty">Nessuna parola adatta in questo gruppo.</p></section>'; return; }
     const w=qz.w;
-    h+='<p class="q">'+esc(w.k)+(qkind==="accento"?' <span class="dz-r">'+esc(w.r)+'</span>':"")+'</p><div class="opts">'+
+    h+='<p class="q">'+esc(w.k)+(qkind!=="lettura"?' <span class="dz-r">'+esc(w.r)+'</span>':"")+'</p><div class="opts">'+
       qz.opts.map(o=>{ const st=qz.done?(String(o)===String(qz.ans)?" good":String(o)===String(qz.done.v)?" bad":""):"";
         return '<button class="opt'+st+'" data-o="'+esc(String(o))+'"'+(qz.done?" disabled":"")+'>'+
-          (qkind==="lettura"?'<span class="jp">'+esc(o)+'</span>':tono(w.r,o))+'</button>'; }).join("")+'</div>';
+          (qkind==="lettura"?'<span class="jp">'+esc(o)+'</span>':qkind==="significato"?esc(o):tono(w.r,o))+'</button>'; }).join("")+'</div>';
     if(qz.done){
       const it=itOf(w);
       h+='<div class="fb"><b class="jp">'+ruby(w)+'</b> '+(w.a!=null?tono(w.r,w.a):"")+'<br>'+
@@ -262,7 +267,7 @@ const DZ=(function(){
   function nav(){
     const cur=mode==="esercizio"?qkind:mode;
     return '<div class="rail" id="dz_mode">'+[["consulta","Parole"],["grammatica","文法 grammatica"],
-      ["lettura","Esercizio: lettura"],["accento","Esercizio: accento"]]
+      ["lettura","Esercizio: lettura"],["accento","Esercizio: accento"],["significato","Esercizio: significato"]]
       .map(([m,t])=>'<button class="pill" data-m="'+m+'" aria-pressed="'+(cur===m)+'">'+t+'</button>').join("")+'</div>'+
       (mode!=="esercizio"?'<div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/>'+
       '<path d="M20 20l-3.5-3.5"/></svg><input id="dz_q" type="search" autocomplete="off" '+
@@ -329,7 +334,7 @@ const DZ=(function(){
       Promise.all(groups().map(([g])=>load(g).catch(()=>null))).then(draw); };
     try{ linkAll(app); }catch(e){}
   }
-  return {start,nav,wireNav,draw,go};
+  return {start,nav,wireNav,draw,go,tono};
 })();
 
 """
@@ -406,18 +411,20 @@ PATCHES = [
      '    <button class="tab" role="tab" aria-controls="app" data-v="bunka" aria-selected="false"\n'
      '      title="文化 bunka — la cultura: stagioni, canzoni, temi">文化</button>\n'),
     ("/* ===================== router ===================== */",
-     UTENTE_JS.replace("__CONTI__", conti()) + CULTURA_JS + PREF_X + DZ +
+     UTENTE_JS.replace("__CONTI__", conti()) + SCRITTOIO_JS + CULTURA_JS + PREF_X + DZ +
      "/* ===================== router ===================== */"),
     # la pagina utente: la plancia (prima pagina) e «Dati e dispositivi» accanto alle pagine che c'erano
     ('  let page="profilo";\n', '  let page="plancia";\n'),
     ('      [["profilo","Chi sei"],["ritratto","Ritratto"],["fuoco","Il tuo fuoco"],\n'
      '       ["lessico","Il lessico del fuoco"]].map(x=>',
      '      [["plancia","Plancia"],["profilo","Chi sei"],["ritratto","Ritratto"],["fuoco","Il tuo fuoco"],\n'
-     '       ["lessico","Il lessico del fuoco"],["dati","Dati e dispositivi"]].map(x=>'),
+     '       ["lessico","Il lessico del fuoco"],["scrittoio","Scrittoio"],["dati","Dati e dispositivi"]].map(x=>'),
     ('  function draw(){\n    if(page==="ritratto"){ $("app").innerHTML=viewRitratto(); wireRitratto(); animate();',
      '  function draw(){\n'
      '    if(page==="plancia"){ $("app").innerHTML=PL.view(); PL.wire(); animate();\n'
      '      $("foot").textContent="Il livello e le preferenze scelti qui valgono in tutte le sezioni."; return; }\n'
+     '    if(page==="scrittoio"){ $("app").innerHTML=SC.view(); SC.wire();\n'
+     '      $("foot").textContent="Le glosse sono tue: © Giorgio Berti, tutti i diritti riservati."; return; }\n'
      '    if(page==="dati"){ $("app").innerHTML=PL.viewDati(); PL.wireDati(); animate();\n'
      '      $("foot").textContent=""; return; }\n'
      '    if(page==="ritratto"){ $("app").innerHTML=viewRitratto(); wireRitratto(); animate();'),
@@ -429,7 +436,7 @@ PATCHES = [
      "    if(p.note) s+='<p class=\"pn pnote\">'+p.note+'</p>';\n    s+=PREFX(sel);\n"),
     ("const MOD={leggere:VO,himo:HM,esercizi:EX,lessico:LX,legami:EN,tu:TU,mame:MM,ascolto:OT};",
      "const MOD={leggere:VO,himo:HM,esercizi:EX,lessico:LX,legami:EN,tu:TU,mame:MM,ascolto:OT,jisho:DZ,bunka:BK};\n"
-     "try{ SYNC.start(); }catch(e){}"),
+     "try{ SYNC.start(); }catch(e){}\ntry{ SC.applyKJ(); }catch(e){}"),
     # la guida iniziale conta le sezioni
     ('{sel:".tabs",t:"Sette sezioni",\n     x:"Leggere sono gli otto volumi sui kanji; Esercizi il ripasso; Lessico le parole per nuclei; "+',
      '{sel:".tabs",t:"Nove sezioni",\n     x:"Leggere sono gli otto volumi sui kanji; Esercizi il ripasso; Lessico le parole per nuclei; "+\n'

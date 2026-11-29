@@ -36,6 +36,7 @@ from build import (JMD_ZIP, MAN, S_JMD, S_WK, Ctx, build_accent, freq_key, heade
                    load_wikt_it, morae, obj_block, public, senses_for, write_tsv)
 from temi import level_for, load_levels  # noqa: E402
 from vocabolario import EST, EST_LIVELLI, est_file  # noqa: E402
+import glosse  # noqa: E402
 
 ROOT = build.ROOT
 ESCLUSI_MISC = {"arch", "obs", "rare", "dated", "vulg", "X", "derog", "organization", "company", "product",
@@ -106,7 +107,7 @@ def main():
             hardest = min(lvs, key=lambda ch: lvs[ch] if lvs[ch] else -1)
         en = "; ".join(g["text"] for g in ss[0]["gloss"])
         en_long = " ".join(f"{j + 1}) " + "; ".join(g["text"] for g in s["gloss"]) for j, s in enumerate(ss[:3]))
-        rec = {"k": kk, "r": r, "m": "", "v": 0, "lv": lv, "en": en, "src": S_JMD, "lv_src": S_EST,
+        rec = {"k": kk, "r": r, "m": glosse.parola(build.G, kk, r), "v": 0, "lv": lv, "en": en, "src": S_JMD, "lv_src": S_EST,
                "lv_stimato": True, "id": e["id"], "freq": f"nf{nf:02d}"}
         if not ks:
             rec["lv_stima"] = "solo kana"
@@ -118,6 +119,11 @@ def main():
     # accento (Kanjium + Wikizionario, stessa regola delle liste Waller)
     acc_rep = {}
     acc = build_accent(c, bank, acc_rep)
+    for a in acc:   # le scelte dell'autore sulle discordanze (Scrittoio) prevalgono
+        ch = build.G["accento"].get(a["b"]["k"] + "|" + a["b"]["r"])
+        if ch and isinstance(ch.get("n"), int):
+            a["n"], a["how"], a["verificato"] = ch["n"], "scelta dell'autore fra Kanjium e Wikizionario", "autore"
+            a.pop("wikt", None)
     acc_by = {f"{a['b']['k']}|{a['b']['r']}": a for a in acc}
     furi = load_furigana()
     rif_it = load_wikt_it()
@@ -190,7 +196,7 @@ def main():
                   [[b["k"], b["r"], nome, b["_hardest"], b["_en_long"], " ".join(b["_pri"]),
                     "; ".join(x for x in ["di solito scritta in kana" if b["_uk"] else "",
                                           "solo kana" if b.get("lv_stima") else ""] if x),
-                    "; ".join(rif_it.get(b["k"], [])), "", ""] for b in bs])
+                    "; ".join(rif_it.get(b["k"], [])), "", b["m"]] for b in bs])
         stats[nome] = {"parole": len(bs), "solo_kana": sum(1 for b in bs if b.get("lv_stima")),
                        "furigana": len(fg), "accento": len(ac),
                        "accento_verificato": sum(1 for v in meta.values() if v.get("verificato")),
@@ -236,7 +242,7 @@ def main():
         x = c.kd2.get(ch)
         if not x:
             continue   # un kanji assente da KANJIDIC2 non si inventa
-        KJ[ch] = [0, "", lv]
+        KJ[ch] = [0, glosse.kanji(build.G, ch), lv]
         META[ch] = {"src": build.S_KD2, "lv_src": "stima: lista Waller più facile che usa il kanji in una parola "
                                                   f"({build.S_WV})", "lv_stimato": True, "en": x["en"], "on": x["on"],
                     "kun": x["kun"], "tratti": x["tratti"], "grado": x["grado"], "freq": x["freq"],
@@ -264,7 +270,7 @@ def main():
               ["kanji", "on", "kun", "significato_en", "frequenza_rango", "tratti", "livello_stimato",
                "parole_waller", "livello_tuo (se diverso)", "glossa_it"],
               [[k, "、".join(META[k]["on"]), "、".join(META[k]["kun"]), "; ".join(META[k]["en"]), META[k]["freq"] or "",
-                META[k]["tratti"], f"N{KJ[k][2]}", " ".join(META[k]["parole_waller"][:4]), "", ""] for k in KJ])
+                META[k]["tratti"], f"N{KJ[k][2]}", " ".join(META[k]["parole_waller"][:4]), "", KJ[k][1]] for k in KJ])
     # componenti nuovi: quelli non già in coda né usati dai kanji N5/N4 (già glossati in Oku)
     cq = ROOT / "data" / "comp-glosse-da-scrivere.tsv"
     queued = {l.split("\t", 1)[0] for l in cq.read_text(encoding="utf-8").splitlines()[1:]} if cq.exists() else set()
