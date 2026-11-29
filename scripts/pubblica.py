@@ -1,0 +1,56 @@
+"""Pubblica Oku: ricostruisce l'app dai dati e carica su GitHub i due repository (sito e pipeline).
+
+Uso:  python -I -X utf8 scripts/pubblica.py "messaggio del commit"
+      python -I -X utf8 scripts/pubblica.py --solo-app "messaggio"      (salta il repository oku-dati)
+
+Passi:
+  1. app_dati.py    → app/dati/, app/audio/, LICENZE.md
+  2. app_integra.py → app/index.html (sito) e work/artifact/index.html (versione per claude.ai)
+  3. git commit + push di app/ (repository «oku», pubblicato su GitHub Pages)
+  4. git commit + push della pipeline (repository «oku-dati»)
+L'artifact di claude.ai non si aggiorna da qui: lo ripubblica Claude da work/artifact/index.html.
+Se l'artifact è stato modificato su claude.ai, prima va riletto e salvato in app/originale/ (lo fa Claude).
+"""
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+S = ROOT / "scripts"
+FIRMA = "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+
+
+def run(cmd: list[str], cwd: Path) -> str:
+    r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8")
+    if r.returncode:
+        sys.exit(f"errore in {' '.join(cmd[:3])}: {r.stderr.strip() or r.stdout.strip()}")
+    return r.stdout
+
+
+def push(repo: Path, msg: str) -> None:
+    run(["git", "add", "-A"], repo)
+    if not run(["git", "status", "--porcelain"], repo).strip():
+        print(f"  {repo.name}: niente da pubblicare")
+        return
+    run(["git", "commit", "-q", "-m", msg + FIRMA], repo)
+    run(["git", "push", "-q"], repo)
+    print(f"  {repo.name}: pubblicato ({run(['git', 'log', '--oneline', '-1'], repo).strip()})")
+
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    msg = args[0] if args else "Aggiornamento dei dati e dell'app"
+    for s in ("app_dati.py", "app_integra.py"):
+        print(f"### {s}")
+        subprocess.run([sys.executable, "-I", "-X", "utf8", str(S / s)], cwd=ROOT, check=True)
+    print("### GitHub")
+    push(ROOT / "app", msg)
+    if "--solo-app" not in sys.argv:
+        push(ROOT, msg)
+    print("Sito: https://tempelhof93.github.io/oku/ (GitHub Pages si aggiorna in un paio di minuti)")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,26 @@
+
+/* 文化 */
+.tab[data-v="bunka"]{font-family:var(--mincho);font-size:.95rem}
+.bk-now{display:flex;gap:1.1rem;align-items:flex-start;border:1px solid var(--line-2);background:var(--glass-2);
+  border-radius:14px;padding:1rem 1.1rem;margin:.2rem 0 .6rem}
+.bk-sk{display:flex;flex-direction:column;align-items:center;flex:0 0 auto;min-width:5.2rem}
+.bk-sk .jp{font-family:var(--mincho);font-size:3rem;line-height:1.1;color:var(--ai)}
+.bk-sk small{font-family:var(--mincho);color:var(--ink-3);font-size:.85rem}
+.bk-txt{flex:1;min-width:0}
+.bk-ko{margin:.5rem 0 0;font-size:.95rem;color:var(--ink-2)}
+.bk-ko b{font-size:1.15rem;color:var(--ink);font-weight:500}
+.bk-wp{font-size:.92rem;color:var(--ink-2);line-height:1.7;margin:.5rem 0 0}
+.dz-row.bk-cur .dz-k{color:var(--ai)}
+.bk-song{font-family:var(--mincho);font-size:1.12rem;line-height:2.2;color:var(--ink);margin:.2rem 0 .4rem}
+.bk-song rt{font-size:.5em;color:var(--ink-3)}
+.bk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:.5rem}
+.bk-tema{text-align:left;border:1px solid var(--line-2);background:var(--glass-2);color:var(--ink);border-radius:13px;
+  padding:.75rem .85rem;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:.15rem;
+  transition:border-color .2s,transform .18s}
+.bk-tema:hover{border-color:var(--ai-soft);transform:translateY(-1px)}
+.bk-tema b{font-weight:600;font-size:.95rem}
+.bk-tema small{color:var(--ink-3);font-size:.76rem}
+.bk-lex p{margin:.35rem 0;font-size:.88rem;color:var(--ink-2);border-bottom:1px solid var(--line-2);padding-bottom:.35rem}
+.bk-lex b{font-size:1.05rem;color:var(--ink);font-weight:500}
+.bk-lex small{color:var(--ink-3)}
+@media (max-width:30rem){.bk-now{flex-direction:column;gap:.4rem}.bk-sk{flex-direction:row;gap:.6rem;align-items:baseline}}

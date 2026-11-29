@@ -171,6 +171,68 @@ def main():
         w(OUT / f"esempi-{name}.js", f"/* Oku — frasi d'esempio {name}: Tatoeba (CC BY 2.0 FR, autore per frase) e "
           "corpus NICT di Kyoto (CC BY-SA 3.0) */\n"
           f"(window.OKU_ESEMPI=window.OKU_ESEMPI||{{}})[{js(name)}]=" + js(E) + ";\n")
+    # ---------------------------------------------------------------- prefetture (per la carta del Giappone)
+    pf = D / "geografia" / "prefetture.json"
+    if pf.exists():
+        PF = {}
+        for p in json.loads(pf.read_text(encoding="utf-8"))["prefetture"]:
+            c = p["collegamenti"]
+            temi = {t: [[x["ja"], x.get("kana") or ""] for x in v[:12]] for t, v in c.items()
+                    if t not in ("registrazioni_dialettali", "canzoni") and v}
+            PF[p["ja"]] = {   # per nome: la carta dell'app ha il nome (GEO[codice].j); Wikidata non dà l'ISO di 北海道
+                
+                "k": p.get("kana"), "cap": p.get("capoluogo"), "reg": p.get("regione"), "pop": p.get("popolazione"),
+                "km2": p.get("superficie_km2"), "t": temi, "wp": p.get("wp"),
+                "nj": [x["titolo"] for x in c.get("registrazioni_dialettali", [])][:8],
+                "nj_n": len(c.get("registrazioni_dialettali", [])),
+                "cz": [x["titolo"] for x in c.get("canzoni", [])]}
+        w(OUT / "prefetture.js", "/* Oku — prefetture: dati di base (Wikidata CC0, Wikipedia CC BY-SA 4.0) e voci dei temi che "
+                                 "le nominano (scripts/app_dati.py) */\nwindow.OKU_PREF=" + js(PF) + ";\n")
+    # ---------------------------------------------------------------- grammatica, calendario, canzoni, temi
+    def ex_rec(x):
+        tr, lang, aut = None, None, x.get("autore") or ""
+        if x.get("it"):
+            tr, lang, aut = x["it"][0]["t"], "it", f"{aut} / {x['it'][0].get('autore') or ''}"
+        elif x.get("en"):
+            tr, lang, aut = x["en"][0]["t"], "en", f"{aut} / {x['en'][0].get('autore') or ''}"
+        fonte = f"tatoeba:{x['id']}" if isinstance(x.get("id"), int) else str(x.get("id", ""))
+        return [x["ja"], tr, lang, aut.strip(" /"), fonte]
+
+    gp = D / "grammatica" / "punti.json"
+    if gp.exists():
+        G = [{"s": g["schema"], "lv": g["livello"], "it": g.get("spiegazione_it") or "",
+              "ex": [ex_rec(x) for x in g["esempi"][:3]]} for g in json.loads(gp.read_text(encoding="utf-8"))]
+        w(OUT / "grammatica.js", "/* Oku — punti grammaticali: schema e livello dalla lista jkindrix (bozza, CC BY-SA 4.0), "
+          "esempi Tatoeba; spiegazioni italiane dell'autore */\nwindow.OKU_GRAM=" + js(G) + ";\n")
+    cp = D / "calendario" / "stagioni.json"
+    if cp.exists():
+        c = json.loads(cp.read_text(encoding="utf-8"))
+        C = {"sekki": [{"k": s["ja"], "r": s.get("kana"), "st": s.get("stagione"), "lon": s.get("longitudine_sole"),
+                        "d": s.get("date_tipiche"), "n": s.get("nota"), "t": (s.get("testo_ja") or "")[:220],
+                        "kigo": bool(s.get("kigo"))} for s in c["二十四節気"]],
+             "ko": [{"k": k["ja"], "r": k["kana"], "s": k["setsuki"], "p": k["posizione"], "t": k["testo_ja"]}
+                    for k in c["七十二候"]],
+             "zas": [{"k": z["ja"], "r": z.get("kana"), "t": (z.get("testo_ja") or "")[:220]} for z in c["雑節"]]}
+        w(OUT / "calendario.js", "/* Oku — calendario tradizionale (Wikipedia, CC BY-SA 4.0) */\nwindow.OKU_CAL=" + js(C) + ";\n")
+    czp = D / "canzoni" / "canzoni.json"
+    if czp.exists():
+        Z = [{"t": x["titolo"], "a": x["autore"], "ti": x["tipo"], "g": x["grafia"], "lv": x["lv_lettura"],
+              "c4": x["copertura_con_furigana_pct"]["≤N4"], "f": x["testo_furigana"], "u": x["url"],
+              "lic": x["licenza"]} for x in json.loads(czp.read_text(encoding="utf-8"))]
+        w(OUT / "canzoni.js", "/* Oku — canzoni e filastrocche di pubblico dominio (Aozora Bunko, Wikisource) */\n"
+          "window.OKU_CANZ=" + js(Z) + ";\n")
+    idx = []
+    for f in sorted((D / "temi").glob("*.json")):
+        if f.name.startswith("_"):
+            continue
+        d = json.loads(f.read_text(encoding="utf-8"))
+        voci = [[x["ja"], x.get("kana") or "", x["lv_lettura"], (x.get("testo_ja") or "")[:240], x.get("wp") or ""]
+                for x in d["voci_wikipedia"] + d.get("voci_wikizionario", [])]
+        lex = [[x["ja"], x.get("kana") or "", x.get("en") or "", x["lv_lettura"]] for x in d["lessico_jmdict"][:600]]
+        w(OUT / f"tema-{d['tema']}.js", f"/* Oku — tema {d['tema']}: Wikipedia/Wikizionario (CC BY-SA 4.0), JMdict (CC BY-SA 4.0) */\n"
+          f"(window.OKU_TEMA=window.OKU_TEMA||{{}})[{js(d['tema'])}]=" + js({"v": voci, "l": lex}) + ";\n")
+        idx.append([d["tema"], len(voci), len(d["lessico_jmdict"])])
+    w(OUT / "temi.js", "window.OKU_TEMI=" + js(idx) + ";\n")
     shutil.copy2(ROOT / "LICENZE.md", APP / "LICENZE.md")   # online l'attribuzione delle fonti deve viaggiare con l'app
     print(f"audio sintetico copiato: {copiati} file nuovi · gruppi: " +
           ", ".join(f"{g} {len(v)}" for g, v in gruppi.items()))

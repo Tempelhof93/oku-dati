@@ -18,6 +18,34 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "app"
+# il modulo 文化 (stagioni, canzoni, temi) e i caricatori condivisi stanno in file propri
+CULTURA_JS = (Path(__file__).parent / "app_cultura.js").read_text(encoding="utf-8")
+CULTURA_CSS = (Path(__file__).parent / "app_cultura.css").read_text(encoding="utf-8")
+
+PREF_X = r"""
+/* la carta del Giappone: ciò che i dati raccolti sanno della prefettura (app/dati/prefetture.js) */
+const TEMI_IT={cucina:"cucina","feste-calendario":"feste",dialetti:"dialetti",musica:"musica",
+  "mito-folklore":"leggende e creature",storia:"storia",architettura:"architettura","bonsai-giardino":"giardini",
+  "arti-tradizionali":"arti",abbigliamento:"abiti","simboli-stemmi":"simboli","budo-giochi":"arti marziali e giochi",
+  "filosofia-religione":"religione",poesia:"poesia","manga-anime":"manga","scrittura-calligrafia":"scrittura",
+  origami:"origami",onomatopee:"onomatopee"};
+function PREFX(code){
+  const g=GEO[code], o=g&&(window.OKU_PREF||{})[g.j]; if(!o) return "";
+  const fmt=n=>Math.round(n).toLocaleString("it-IT");
+  let s='<div class="pref-x"><div class="sect">Da esplorare</div><p class="pm">'+
+    [o.k?'<span class="jp">'+esc(o.k)+'</span>':"",o.cap?'capoluogo <span class="jp">'+esc(o.cap)+'</span>':"",
+     o.reg?'<span class="jp">'+esc(o.reg)+'</span>':"",o.pop?fmt(o.pop/1000)+" mila abitanti":"",
+     o.km2?fmt(o.km2)+" km²":""].filter(Boolean).join(" · ")+'</p>';
+  Object.entries(o.t||{}).sort((a,b)=>b[1].length-a[1].length).forEach(([t,v])=>{
+    s+='<p class="pn"><b>'+esc(TEMI_IT[t]||t)+'</b> — '+v.map(x=>'<span class="jp">'+esc(x[0])+'</span>'+
+      (x[1]&&x[1]!==x[0]?' <small>'+esc(x[1])+'</small>':"")).join(" · ")+'</p>'; });
+  if(o.nj_n) s+='<p class="pn"><b>registrazioni dialettali NINJAL</b> — '+o.nj_n+(o.nj.length?": "+o.nj.map(esc).join(" · "):"")+'</p>';
+  if(o.cz&&o.cz.length) s+='<p class="pn"><b>canzoni</b> — '+o.cz.map(x=>'<span class="jp">'+esc(x)+'</span>').join(" · ")+'</p>';
+  return s+'<p class="pm">Voci dei temi che nominano la prefettura o il suo capoluogo (Wikipedia, CC BY-SA 4.0); '+
+    'dati di base da Wikidata.</p></div>';
+}
+
+"""
 
 KANJI_MERGE = r"""
 /* --- dati dei livelli N4–N1 e dell'estensione (app/dati, scripts/app_dati.py) ---
@@ -116,26 +144,116 @@ const DZ=(function(){
   }
   const groups=()=>(est?GE:GL);
   function start(){ if(!grp){ let lv=5; try{ lv=LV(); }catch(e){} grp="n"+lv; } }
+  /* ---------- esercizio: lettura (kanji → kana) e accento. Non servono glosse italiane.
+     Ripetizione a scatole (Leitner, 0–5) salvata nei progressi dell'app: ST.d().dz["parola|lettura"]. */
+  let mode="consulta", qz=null, qkind="lettura";
+  const box=()=>{ const d=ST.d(); if(!d.dz||typeof d.dz!=="object") d.dz={}; return d.dz; };
+  const shuffle=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+  function pickWord(){
+    const B=box(), ws=words(grp).filter(w=>w.k!==w.r&&(qkind==="lettura"||w.a!=null));
+    if(!ws.length) return null;
+    /* prima le parole mai viste o in scatola bassa; un po' di caso perché l'ordine non si impari */
+    const scored=ws.map(w=>({w,s:(B[w.k+"|"+w.r]??-1)+Math.random()*1.6})).sort((a,b)=>a.s-b.s);
+    return scored[Math.floor(Math.random()*Math.min(8,scored.length))].w;
+  }
+  function newQuiz(){
+    const w=pickWord(); if(!w){ qz=null; return; }
+    if(qkind==="lettura"){
+      const pool=words(grp).filter(x=>x.r!==w.r&&x.k!==x.r&&Math.abs(x.r.length-w.r.length)<=1);
+      const near=pool.filter(x=>[...x.k].some(c=>w.k.includes(c)));   /* stesso kanji: il distrattore che inganna davvero */
+      const opts=[w.r], add=x=>{ if(opts.length<4&&!opts.includes(x.r)) opts.push(x.r); };
+      shuffle(near).forEach(add); shuffle(pool).forEach(add);
+      qz={w,opts:shuffle(opts),ans:w.r,done:null};
+    } else {
+      const n=moras(w.r).length, cand=[w.a];
+      shuffle([...Array(n+1).keys()]).forEach(p=>{ if(cand.length<Math.min(4,n+1)&&!cand.includes(p)) cand.push(p); });
+      qz={w,opts:shuffle(cand),ans:w.a,done:null};
+    }
+  }
+  function answerQuiz(v){
+    if(!qz||qz.done) return;
+    const ok=String(v)===String(qz.ans), B=box(), key=qz.w.k+"|"+qz.w.r;
+    B[key]=ok?Math.min(5,(B[key]??0)+1):0;
+    qz.done={v,ok}; try{ ST.save(); }catch(e){}
+    play(qz.w); draw();
+  }
+  function drawQuiz(){
+    const app=$("app");
+    if(!qz) newQuiz();
+    const B=box(), ws=words(grp).filter(w=>w.k!==w.r), sapute=ws.filter(w=>(B[w.k+"|"+w.r]||0)>=3).length;
+    const nome=(groups().find(x=>x[0]===grp)||["",""])[1];
+    let h='<section class="panel glass"><h1>'+(qkind==="lettura"?"Come si legge?":"Dove scende la voce?")+'</h1>'+
+      '<p class="kicker">'+(est?"estensione · ":"")+nome+' · '+sapute+' su '+ws.length+' parole consolidate</p>';
+    if(!qz){ app.innerHTML=h+'<p class="empty">Nessuna parola adatta in questo gruppo.</p></section>'; return; }
+    const w=qz.w;
+    h+='<p class="q">'+esc(w.k)+(qkind==="accento"?' <span class="dz-r">'+esc(w.r)+'</span>':"")+'</p><div class="opts">'+
+      qz.opts.map(o=>{ const st=qz.done?(String(o)===String(qz.ans)?" good":String(o)===String(qz.done.v)?" bad":""):"";
+        return '<button class="opt'+st+'" data-o="'+esc(String(o))+'"'+(qz.done?" disabled":"")+'>'+
+          (qkind==="lettura"?'<span class="jp">'+esc(o)+'</span>':tono(w.r,o))+'</button>'; }).join("")+'</div>';
+    if(qz.done){
+      const it=itOf(w);
+      h+='<div class="fb"><b class="jp">'+ruby(w)+'</b> '+(w.a!=null?tono(w.r,w.a):"")+'<br>'+
+        (it?esc(it):enTag+esc(w.e||""))+(qz.done.ok?"":'<br><small>Torna presto: la parola riparte dalla prima scatola.</small>')+'</div>'+
+        '<div class="bar"><button class="btn quiet" id="dz_play">Riascolta</button><button class="btn" id="dz_next">Avanti</button></div>';
+    }
+    h+='<p class="foot">Le parole sbagliate tornano subito, quelle giuste sempre più di rado. Una parola è consolidata '+
+      'dopo tre risposte giuste di fila.</p></section>';
+    app.innerHTML=h;
+    app.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>answerQuiz(b.dataset.o));
+    const nx=$("dz_next"); if(nx){ nx.onclick=()=>{ newQuiz(); draw(); }; try{ nx.focus(); }catch(e){} }
+    const pl=$("dz_play"); if(pl) pl.onclick=()=>play(qz.w);
+  }
+  /* ---------- 文法: i punti grammaticali del livello, con le frasi d'esempio ---------- */
+  let gopen=null;
+  function drawGram(){
+    const app=$("app");
+    if(!window.OKU_GRAM){
+      app.innerHTML='<section class="panel glass"><h1>文法</h1><p class="kicker dots">Carico la grammatica</p></section>';
+      LOADJS("grammatica").then(()=>{ if(view==="jisho") draw(); }).catch(()=>{}); return; }
+    const lv=parseInt(grp.replace(/\D/g,""),10)||1, Q=q.toLowerCase();
+    const list=OKU_GRAM.filter(g=>q?(g.s.toLowerCase().includes(Q)||g.ex.some(e=>e[0].includes(q))):g.lv===lv);
+    let h='<section class="panel glass"><h1>文法</h1><p class="kicker">'+(q?"«"+esc(q)+"» · "+list.length+" punti"
+      :"N"+lv+" · "+list.length+" punti grammaticali")+'</p>';
+    h+=list.map((g,i)=>'<button class="dz-row'+(gopen===i?" on":"")+'" data-gi="'+i+'"><span class="dz-k">'+esc(g.s)+
+      '</span><span class="dz-r">N'+g.lv+'</span><span class="dz-m">'+(g.it?esc(g.it.slice(0,80)):g.ex.length+" esempi")+
+      '</span></button>'+(gopen===i?'<div class="dz-card">'+(g.it?'<p class="dz-gl">'+esc(g.it)+'</p>'
+        :'<p class="dz-s">Spiegazione italiana da scrivere.</p>')+(g.ex.length?'<div class="dz-ex">'+g.ex.map(e=>
+        '<p><span class="dz-ja">'+esc(e[0])+'</span>'+(e[1]?'<br><span class="dz-tr">'+(e[2]==="en"?enTag:"")+esc(e[1])+
+        '</span>':"")+'<br><small>'+fonte(e)+'</small></p>').join("")+'</div>'
+        :'<p class="dz-s">Nessuna frase d\'esempio trovata.</p>')+'</div>':"")).join("");
+    h+='<p class="foot">Schema e livello dalla lista di grammatica del progetto Japanese Language Data (bozza, '+
+      'CC BY-SA 4.0); esempi da Tatoeba (CC BY 2.0 FR). Le spiegazioni sono da scrivere.</p></section>';
+    app.innerHTML=h;
+    app.querySelectorAll("[data-gi]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.gi; gopen=gopen===i?null:i; draw(); });
+  }
   function nav(){
-    return '<div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/>'+
+    const cur=mode==="esercizio"?qkind:mode;
+    return '<div class="rail" id="dz_mode">'+[["consulta","Parole"],["grammatica","文法 grammatica"],
+      ["lettura","Esercizio: lettura"],["accento","Esercizio: accento"]]
+      .map(([m,t])=>'<button class="pill" data-m="'+m+'" aria-pressed="'+(cur===m)+'">'+t+'</button>').join("")+'</div>'+
+      (mode!=="esercizio"?'<div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/>'+
       '<path d="M20 20l-3.5-3.5"/></svg><input id="dz_q" type="search" autocomplete="off" '+
-      'placeholder="Cerca: kanji, kana, italiano, inglese" value="'+esc(q)+'"></div>'+
+      'placeholder="Cerca: kanji, kana, italiano, inglese" value="'+esc(q)+'"></div>':"")+
       '<div class="rail" id="dz_g">'+groups().map(([g,t])=>'<button class="pill" data-g="'+g+'" aria-pressed="'+
       (g===grp)+'">'+t+'</button>').join("")+'<span class="pill sep">·</span>'+
       '<button class="pill" id="dz_est" aria-pressed="'+est+'" title="Parole frequenti fuori dalle liste JLPT">'+
       'Estensione</button></div>';
   }
   function wireNav(){
+    $("dz_mode").querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{
+      const m=b.dataset.m; if(m==="consulta"||m==="grammatica") mode=m; else { mode="esercizio"; qkind=m; }
+      qz=null; setView("jisho"); });
     $("dz_g").querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{
-      grp=b.dataset.g; shown=60; open=null; setView("jisho"); });
+      grp=b.dataset.g; shown=60; open=null; qz=null; setView("jisho"); });
     $("dz_est").onclick=()=>{ est=!est;
       grp=est?"est-"+grp:(grp==="est-oltre"?"n1":grp.replace("est-",""));
-      shown=60; open=null; setView("jisho"); };
+      shown=60; open=null; qz=null; setView("jisho"); };
     let t=null;
-    $("dz_q").oninput=e=>{ clearTimeout(t); t=setTimeout(()=>{ q=e.target.value.trim(); shown=60; open=null; draw(); },250); };
+    if($("dz_q")) $("dz_q").oninput=e=>{ clearTimeout(t); t=setTimeout(()=>{ q=e.target.value.trim(); shown=60; open=null; draw(); },250); };
   }
   function draw(){
     const app=$("app");
+    if(mode==="grammatica") return drawGram();
     if(!loaded[grp]){
       app.innerHTML='<section class="panel glass"><h1>辞書</h1><p class="kicker dots">Carico le parole</p></section>';
       load(grp).then(()=>{ if(view==="jisho") draw(); }).catch(()=>{
@@ -143,6 +261,7 @@ const DZ=(function(){
           'gruppo (cartella dati/ accanto alla pagina).</p></section>'; });
       return;
     }
+    if(mode==="esercizio") return drawQuiz();
     if(q){ const Q=q.toLowerCase(); items=[];
       groups().forEach(([g])=>{ if(!loaded[g]) return; words(g).forEach(w=>{
         if(w.k.includes(q)||w.r.includes(q)||itOf(w).toLowerCase().includes(Q)||(w.e||"").toLowerCase().includes(Q))
@@ -211,6 +330,7 @@ CSS = r"""
 .dz-ja{font-family:var(--mincho);font-size:1.04rem;color:var(--ink)}
 .dz-ex small{font-size:.72rem;color:var(--ink-3)}
 .dz-ex a{color:var(--ink-3)}
+.pref-x .pn small{color:var(--ink-3)}
 .foot.legal{font-size:.7rem;opacity:.75;margin-top:2.2rem}
 .foot.legal a{color:var(--ink-3)}
 @media (max-width:30rem){.dz-row{grid-template-columns:auto 1fr}.dz-m{grid-column:1/-1}}
@@ -218,7 +338,8 @@ CSS = r"""
 
 PATCHES = [
     # 1. i kanji prima del codice
-    ("</div>\n\n<script>\n", "</div>\n\n<script src=\"dati/kanji.js\"></script>\n<script>\n"),
+    ("</div>\n\n<script>\n", "</div>\n\n<script src=\"dati/kanji.js\"></script>\n"
+     "<script src=\"dati/prefetture.js\"></script>\n<script>\n"),
     # 2. unione ai dati dell'app, subito dopo l'aggancio dell'N4
     ("Object.assign(COMP,COMP4); Object.assign(COMP_GLOSS,CG4);\n",
      "Object.assign(COMP,COMP4); Object.assign(COMP_GLOSS,CG4);\n" + KANJI_MERGE),
@@ -232,14 +353,21 @@ PATCHES = [
     ('data-v="ascolto" aria-selected="false">Ascolto</button>\n',
      'data-v="ascolto" aria-selected="false">Ascolto</button>\n'
      '    <button class="tab" role="tab" aria-controls="app" data-v="jisho" aria-selected="false"\n'
-     '      title="辞書 jisho — il dizionario di tutti i livelli">辞書</button>\n'),
-    ("/* ===================== router ===================== */", DZ + "/* ===================== router ===================== */"),
+     '      title="辞書 jisho — il dizionario di tutti i livelli">辞書</button>\n'
+     '    <button class="tab" role="tab" aria-controls="app" data-v="bunka" aria-selected="false"\n'
+     '      title="文化 bunka — la cultura: stagioni, canzoni, temi">文化</button>\n'),
+    ("/* ===================== router ===================== */",
+     CULTURA_JS + PREF_X + DZ + "/* ===================== router ===================== */"),
+    # la scheda della prefettura sulla carta: sotto la nota, ciò che sanno i dati raccolti
+    ("    if(p.note) s+='<p class=\"pn pnote\">'+p.note+'</p>';\n",
+     "    if(p.note) s+='<p class=\"pn pnote\">'+p.note+'</p>';\n    s+=PREFX(sel);\n"),
     ("const MOD={leggere:VO,himo:HM,esercizi:EX,lessico:LX,legami:EN,tu:TU,mame:MM,ascolto:OT};",
-     "const MOD={leggere:VO,himo:HM,esercizi:EX,lessico:LX,legami:EN,tu:TU,mame:MM,ascolto:OT,jisho:DZ};"),
+     "const MOD={leggere:VO,himo:HM,esercizi:EX,lessico:LX,legami:EN,tu:TU,mame:MM,ascolto:OT,jisho:DZ,bunka:BK};"),
     # la guida iniziale conta le sezioni
     ('{sel:".tabs",t:"Sette sezioni",\n     x:"Leggere sono gli otto volumi sui kanji; Esercizi il ripasso; Lessico le parole per nuclei; "+',
-     '{sel:".tabs",t:"Otto sezioni",\n     x:"Leggere sono gli otto volumi sui kanji; Esercizi il ripasso; Lessico le parole per nuclei; "+\n'
-     '       "辞書 il dizionario di tutti i livelli, dall\'N5 all\'N1; "+'),
+     '{sel:".tabs",t:"Nove sezioni",\n     x:"Leggere sono gli otto volumi sui kanji; Esercizi il ripasso; Lessico le parole per nuclei; "+\n'
+     '       "辞書 il dizionario di tutti i livelli, con grammatica ed esercizi di lettura e accento; "+\n'
+     '       "文化 le stagioni, le canzoni e i temi della cultura giapponese; "+'),
     # copyright: nel sorgente, nei metadati e in fondo alla pagina
     ('<!DOCTYPE html>\n<html lang="it">\n',
      '<!DOCTYPE html>\n<!--\n  Oku — studio del giapponese dall\'N5 all\'N1.\n'
@@ -253,9 +381,28 @@ PATCHES = [
     ('<p class="foot" id="foot"></p>',
      '<p class="foot" id="foot"></p>\n  <p class="foot legal">© 2026 Giorgio Berti · codice, testi e glosse: tutti i '
      'diritti riservati · dati da fonti aperte: CC BY-SA 4.0 · <a href="COPYRIGHT.md">copyright</a> · '
-     '<a href="LICENZE.md">fonti e licenze</a></p>'),
+     '<a href="LICENZE.md">fonti e licenze</a> · <a href="PRIVACY.md">privacy</a></p>'),
     # 5. stile (prima della chiusura del foglio di stile principale)
-    ("\n</style>\n</head>", "\n" + CSS + "</style>\n</head>"),
+    ("\n</style>\n</head>", "\n" + CSS + CULTURA_CSS + "</style>\n</head>"),
+]
+
+
+SITO = "https://tempelhof93.github.io/oku/"
+SITE_PATCHES = [
+    ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
+     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
+     '<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700'
+     '&family=Shippori+Mincho:wght@500;600&display=swap" rel="stylesheet">\n',
+     '<link rel="stylesheet" href="font/font.css">\n'
+     '<link rel="icon" href="icona.svg" type="image/svg+xml">\n'
+     '<link rel="canonical" href="' + SITO + '">\n'
+     '<meta property="og:type" content="website">\n'
+     '<meta property="og:title" content="奥 Oku — il giapponese dall\'N5 all\'N1">\n'
+     '<meta property="og:description" content="Volumi sui kanji, esercizi, ascolto dell\'accento, mappa dei legami e '
+     'un dizionario di tutti i livelli. Gratuito, senza account.">\n'
+     '<meta property="og:image" content="' + SITO + 'anteprima.png">\n'
+     '<meta property="og:url" content="' + SITO + '">\n'
+     '<meta name="twitter:card" content="summary_large_image">\n'),
 ]
 
 
@@ -270,8 +417,20 @@ def main():
         if n != 1:
             sys.exit(f"ancora trovata {n} volte (attesa 1): {old[:70]!r}")
         t = t.replace(old, new)
-    (APP / "index.html").write_text(t, encoding="utf-8")
-    print(f"app/index.html scritto da {src.name}: {len(t.encode('utf-8')) / 1024:.0f} KB, {len(PATCHES)} modifiche")
+    # versione per l'artifact di claude.ai: font da Google (l'unica fonte di fogli di stile consentita lì)
+    art = ROOT / "work" / "artifact"
+    art.mkdir(parents=True, exist_ok=True)
+    (art / "index.html").write_text(t, encoding="utf-8")
+    # versione per il sito (GitHub Pages): font ospitati, icona, anteprima dei link, nessuna richiesta a terzi
+    site = t
+    if (APP / "font" / "font.css").exists():
+        for old, new in SITE_PATCHES:
+            if site.count(old) != 1:
+                sys.exit(f"ancora del sito trovata {site.count(old)} volte (attesa 1): {old[:70]!r}")
+            site = site.replace(old, new)
+    (APP / "index.html").write_text(site, encoding="utf-8")
+    print(f"app/index.html (sito) e work/artifact/index.html scritti da {src.name}: "
+          f"{len(site.encode('utf-8')) / 1024:.0f} KB, {len(PATCHES)} + {len(SITE_PATCHES)} modifiche")
 
 
 if __name__ == "__main__":
