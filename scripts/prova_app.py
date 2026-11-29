@@ -47,10 +47,17 @@ def main():
     port = free_port()
     srv = subprocess.Popen([sys.executable, "-I", "-m", "http.server", str(port), "--bind", "127.0.0.1",
                             "--directory", str(ROOT / "app")], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    # il server del 文通, in memoria: nasce e muore con la prova
+    sport = free_port()
+    node = shutil.which("node")
+    tomo = subprocess.Popen([node, str(ROOT / "server" / "oku-server.mjs")], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                            env={**os.environ, "OKU_DB": ":memory:", "OKU_PORTA": str(sport),
+                                 "OKU_ORIGINI": f"http://127.0.0.1:{port}"}) if node else None
     try:
         time.sleep(1.5)
         code = (ROOT / "scripts" / "prova_app.js").read_text(encoding="utf-8")
         code = code.replace("__URL__", f"http://127.0.0.1:{port}/index.html").replace("__AXE__", axe.as_posix())
+        code = code.replace("__SERVER__", f"http://127.0.0.1:{sport}" if tomo else "")
         if "--solo-passi" in sys.argv or not axe.exists():
             code = code.replace("for (const tema of [\"light\", \"dark\"])", "for (const tema of [])")
             code = code.replace('await page.addScriptTag({path: "' + axe.as_posix() + '"});', "")
@@ -61,6 +68,8 @@ def main():
         cli("close")
     finally:
         srv.terminate()
+        if tomo:
+            tomo.terminate()
     start = raw.find('"{\\"errori')
     if start < 0:
         start = raw.find("{\"errori")

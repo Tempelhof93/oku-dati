@@ -87,6 +87,48 @@ async page => {
   } catch (e) { out.passi.push(["Telefono", "eccezione: " + String(e.message || e).split("\n")[0]]); }
   await page.setViewportSize({width: 1280, height: 900});
 
+  /* 文通: lo studente qui, l'amica in un secondo browser, entrambi sul server di prova */
+  if ("__SERVER__") {
+    const passo = async (nome, f) => { let e = ""; try { e = (await f()) || ""; } catch (x) { e = "eccezione: " + String(x.message || x).split("\n")[0]; } out.passi.push([nome, e]); };
+    let link = "", am = null, ctx2 = null;
+    await passo("文通: spazio dello studente", async () => {
+      await page.evaluate(() => { localStorage.setItem("oku_server", "__SERVER__"); });
+      await page.reload(); await sleep(2500);
+      await page.evaluate("TU.go('tomo')"); await sleep(1200);
+      await page.fill("#tm_nome", "Studente"); await page.click("#tm_reg"); await sleep(1500);
+      await page.click("#tm_inv"); await sleep(1000);
+      link = await page.inputValue("#tm_link");
+      return /#amico-[A-Z0-9]+$/.test(link) ? "" : "link: " + link;
+    });
+    await passo("文通: l'amica accetta l'invito", async () => {
+      ctx2 = await page.context().browser().newContext({viewport: {width: 390, height: 844}});
+      am = await ctx2.newPage();
+      am.on("pageerror", e => out.errori.push("amica: " + e.message));
+      await am.goto(link.split("#")[0]); await am.evaluate(() => { localStorage.setItem("oku_server", "__SERVER__"); localStorage.setItem("n5_tour", "off"); });
+      await am.goto(link); await am.reload(); await sleep(2500);
+      if (await am.evaluate("document.getElementById('tomo').getAttribute('lang')") !== "ja") return "invito non in giapponese";
+      await am.fill("#tm_nome", "友達"); await am.click("#tm_entra"); await sleep(2000);
+      return await am.evaluate("view==='tomo'&&document.body.classList.contains('modo-amico')") ? "" : "vista dell'amica non aperta";
+    });
+    await passo("文通: la frase arriva in tempo reale", async () => {
+      await sleep(800);
+      await page.fill("#tm_testo", "私は学校を行きます。"); await page.click("#tm_invia"); await sleep(1800);
+      const r = await am.evaluate("(document.querySelector('.tm-orig')||{}).textContent");
+      return r === "私は学校を行きます。" ? "" : "arrivato: " + r;
+    });
+    await passo("文通: la correzione torna con le differenze", async () => {
+      await am.fill('textarea[id^="tm_c"]', "私は学校に行きます。"); await am.click("[data-risp]"); await sleep(1800);
+      const d = await page.evaluate("(document.querySelector('.tm-diff')||{}).innerHTML");
+      return d && d.includes("<del>を</del>") && d.includes("<ins>に</ins>") ? "" : "differenze: " + d;
+    });
+    await passo("文通: accessibilità della vista dell'amica", async () => {
+      await am.addScriptTag({path: "__AXE__"});
+      const v = await am.evaluate(async () => (await axe.run(document, {runOnly: {type: "tag", values: ["wcag2a", "wcag2aa"]}})).violations.map(x => x.id));
+      return v.length ? "violazioni: " + v.join(", ") : "";
+    });
+    if (ctx2) await ctx2.close();
+  }
+
   /* accessibilità (axe-core, regole WCAG 2 A e AA) sulle schermate principali, in chiaro e in scuro */
   await page.addScriptTag({path: "__AXE__"});
   const viste = [
@@ -98,6 +140,7 @@ async page => {
     ["Scrittoio", "TU.go('scrittoio')"],
     ["Ricerca unica", "TU.go('plancia');CERCA.open();setTimeout(()=>{const i=document.getElementById('ck_q');i.value='山';i.dispatchEvent(new Event('input'));},300)"],
     ["Scheda di un kanji", "CERCA.close();OPREF().roma=true;KJPOP.open('山',null)"],
+    ["文通", "KJPOP.close();TU.go('tomo')"],
   ];
   for (const tema of ["light", "dark"]) {
     await page.evaluate(t => { document.documentElement.dataset.theme = t; }, tema);

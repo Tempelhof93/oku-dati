@@ -9,13 +9,13 @@ const UIX=(function(){
   /* nell'ordine della barra in alto: 1–9 sulla tastiera, 0 per il profilo */
   const ORD=["leggere","himo","esercizi","lessico","ascolto","jisho","bunka","legami","mame"];
   const NOME={leggere:"Leggere",himo:"紐解く",esercizi:"Esercizi",lessico:"Lessico",ascolto:"Ascolto",
-    jisho:"辞書",bunka:"文化",legami:"縁",mame:"豆知識",tu:"Il tuo profilo"};
+    jisho:"辞書",bunka:"文化",legami:"縁",mame:"豆知識",tu:"Il tuo profilo",tomo:"文通"};
   const BB=[["leggere","読","Leggere"],["esercizi","習","Esercizi"],["jisho","辞","Dizionario"],["bunka","文","Cultura"]];
   const ALTRO=[["himo","紐解く","ogni kanji sciolto nei suoi pezzi"],["lessico","Lessico","nuclei di parole e carta del Giappone"],
     ["ascolto","Ascolto","l'accento che distingue le parole"],["legami","縁","la mappa dei legami fra i kanji"],
     ["mame","豆知識","una curiosità al giorno"]];
   let last="", popping=false, booted=false;
-  const SUBS={tu:["plancia","profilo","ritratto","fuoco","lessico","scrittoio","dati"],
+  const SUBS={tu:["plancia","profilo","ritratto","fuoco","lessico","scrittoio","tomo","dati"],
     bunka:["letture","stagioni","canzoni","dialetti","temi"],
     jisho:["consulta","grammatica","lettura","accento","significato"],legami:["segni","luoghi"],
     leggere:["1","2","3","4","5","6","7","8"]};
@@ -40,6 +40,7 @@ const UIX=(function(){
   }
   function onPop(){
     const h=location.hash.slice(1); if(!h||h===here()) return;
+    if(/^amico-/.test(h)){ try{ TOMO.avvio(h); }catch(e){} return; }   /* un invito incollato in una scheda già aperta */
     popping=true; try{ goHash(h); }catch(e){} popping=false;
   }
 
@@ -128,6 +129,7 @@ const UIX=(function(){
     try{ if(TOUR.isOn()) return; }catch(err){}
     if(e.key==="?"){ e.preventDefault(); keys(!k||k.hidden); return; }
     if(k&&!k.hidden) return;
+    if(document.body.classList.contains("modo-amico")) return;   /* l'amico giapponese vede solo il 文通 */
     if(e.key==="/"){ e.preventDefault(); try{ CERCA.open(); }catch(err){ search(); } return; }
     try{ if(CERCA.isOn()) return; }catch(err){}
     /* negli esercizi le cifre scelgono la risposta, e Invio va avanti */
@@ -171,7 +173,8 @@ const UIX=(function(){
     ["nav","app"].forEach(id=>{ const el=document.getElementById(id); if(el) o.observe(el,{childList:true,subtree:true}); });
     addEventListener("resize",()=>later(()=>rails(true)));
     const h=location.hash.slice(1);
-    let ok=false; try{ ok=h&&goHash(h); }catch(e){}
+    let ok=false; try{ ok=TOMO.avvio(h); }catch(e){}
+    if(!ok) try{ ok=h&&goHash(h); }catch(e){}
     if(!ok) setView("leggere");
     booted=true;
     try{ history.replaceState(null,"","#"+here()); }catch(e){}

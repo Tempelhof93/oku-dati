@@ -1,0 +1,45 @@
+
+/* ===================== 文通 ===================== */
+.tm textarea,.tm .tfield input{width:100%;box-sizing:border-box;font:inherit;font-size:.95rem;color:var(--ink);background:var(--glass);
+  border:1px solid var(--line);border-radius:12px;padding:.6rem .75rem;resize:vertical}
+.tm textarea[lang="ja"],.tm[lang="ja"] textarea{font-family:var(--mincho);font-size:1.02rem}
+.tm textarea:focus,.tm .tfield input:focus{outline:none;border-color:var(--ai-soft);box-shadow:0 0 0 3px color-mix(in srgb,var(--ai-soft) 22%,transparent)}
+.tm .tfield{margin:.35rem 0}
+.tm-voce{border:1px solid var(--line-2);background:var(--glass-2);border-radius:14px;padding:.8rem .9rem .5rem;margin:.6rem 0}
+.tm-tipo{margin:0 0 .3rem;font-size:.74rem;color:var(--ink-3);display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.tm-del{margin-left:auto;font-size:.72rem}
+.tm-testo{margin:.15rem 0 .4rem;font-family:var(--mincho);font-size:1.08rem;line-height:1.7;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.tm-orig{font-size:1.15rem}
+.tm-parola{margin:.1rem 0 .4rem;font-size:2rem;line-height:1.3}
+.tm-parola small{font-size:.9rem;color:var(--ink-3)}
+.tm-risp{border-left:2px solid var(--jade);padding:.1rem 0 .1rem .7rem;margin:.5rem 0}
+.tm-risp.tm-mia{border-left-color:var(--line-2)}
+.tm-chi{margin:0;font-size:.72rem;color:var(--ink-3)}
+.tm-diff{margin:.15rem 0 .3rem;font-family:var(--mincho);font-size:1.12rem;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.tm-diff del{color:var(--ai-txt);text-decoration:line-through;text-decoration-thickness:1.5px;background:color-mix(in srgb,var(--ai) 10%,transparent)}
+.tm-diff ins{text-decoration:none;border-bottom:2px solid var(--jade);background:color-mix(in srgb,var(--jade) 16%,transparent)}
+.tm-ok{margin:.2rem 0;color:var(--ink);font-size:.95rem}
+.tm-nota{margin:.2rem 0 .3rem;font-size:.95rem;color:var(--ink-2);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.tm-g{display:inline-flex;gap:.35rem;align-items:baseline;border-radius:999px;padding:.12rem .6rem;font-size:.9rem;border:1px solid var(--line-2)}
+.tm-g1{background:color-mix(in srgb,var(--jade) 22%,var(--glass-2))}
+.tm-g0{background:color-mix(in srgb,var(--ai) 12%,var(--glass-2))}
+.tm-g small{color:var(--ink-2);font-size:.75rem}
+.tm-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ai);vertical-align:.15em;margin-left:.2rem}
+.tm-link{display:flex;gap:.4rem;align-items:center;margin:.3rem 0}
+.tm-link input{flex:1;min-width:0;font:inherit;font-size:.85rem;color:var(--ink);background:var(--glass);border:1px solid var(--line);
+  border-radius:999px;padding:.5rem .8rem}
+.tm-rif{margin:.3rem 0;font-size:.92rem}
+.tm-seg .tfield{margin-bottom:0}
+.tm-srv,.tm-acc{margin:1rem 0 .3rem;font-size:.85rem;color:var(--ink-2)}
+.tm-srv summary,.tm-acc summary{cursor:pointer;color:var(--ink-3)}
+.tm-priv{font-size:.85rem}
+.tm-gs{margin:.3rem 0}
+.userbtn.tomo-nuovo{position:relative}
+.userbtn.tomo-nuovo::after{content:"";position:absolute;top:2px;right:2px;width:8px;height:8px;border-radius:50%;background:var(--ai);
+  box-shadow:0 0 0 2px var(--glass)}
+/* l'amico vede solo il 文通: niente sezioni di studio, niente barra in basso */
+body.modo-amico header.top .tabs,body.modo-amico .userbtn,body.modo-amico .botbar,body.modo-amico #nav,body.modo-amico #foot{display:none!important}
+body.modo-amico .top-now{display:block;flex:1 1 auto;font-family:var(--mincho);font-size:1rem;color:var(--ink);padding-left:.2rem}
+body.modo-amico .wrap{padding-bottom:4rem}
+.tm-seg textarea{min-height:2.6rem;height:2.6rem}
+.tm-seg textarea:focus{height:5rem}

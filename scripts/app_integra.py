@@ -26,6 +26,8 @@ SITO_CLAUDE_JS = (Path(__file__).parent / "app_sito_claude.js").read_text(encodi
 SCRITTOIO_JS = (Path(__file__).parent / "app_scrittoio.js").read_text(encoding="utf-8")
 STUDIO_JS = (Path(__file__).parent / "app_studio.js").read_text(encoding="utf-8")
 STUDIO_CSS = (Path(__file__).parent / "app_studio.css").read_text(encoding="utf-8")
+TOMO_JS = (Path(__file__).parent / "app_tomo.js").read_text(encoding="utf-8")
+TOMO_CSS = (Path(__file__).parent / "app_tomo.css").read_text(encoding="utf-8")
 RITOCCHI_JS = (Path(__file__).parent / "app_ritocchi.js").read_text(encoding="utf-8")
 RITOCCHI_CSS = (Path(__file__).parent / "app_ritocchi.css").read_text(encoding="utf-8")
 
@@ -166,6 +168,7 @@ const DZ=(function(){
       (ex.length?'<div class="dz-ex">'+ex.map(e=>'<p><span class="dz-ja">'+esc(e[0])+'</span>'+
         (e[1]?'<br><span class="dz-tr">'+(e[2]==="en"?enTag:"")+esc(e[1])+'</span>':"")+
         '<br><small>'+fonte(e)+'</small></p>').join("")+'</div>':"")+
+      (TOMO.attivo()?'<p><button class="btn quiet" data-tomo="1">Chiedi a un amico giapponese</button></p>':"")+
       '<p class="dz-s">'+(w.u?"voce: "+esc(w.ua||"")+(w.ul?" · "+esc(w.ul):"")+" (Lingua Libre / Wikimedia Commons)"
         :w.h?"voce sintetica (Open JTalk, HTS Mei)":"")+'</p></div>';
   }
@@ -259,11 +262,14 @@ const DZ=(function(){
         :'<p class="dz-s">Spiegazione italiana da scrivere.</p>')+(g.ex.length?'<div class="dz-ex">'+g.ex.map(e=>
         '<p><span class="dz-ja">'+esc(e[0])+'</span>'+(e[1]?'<br><span class="dz-tr">'+(e[2]==="en"?enTag:"")+esc(e[1])+
         '</span>':"")+'<br><small>'+fonte(e)+'</small></p>').join("")+'</div>'
-        :'<p class="dz-s">Nessuna frase d\'esempio trovata.</p>')+'</div>':"")).join("");
+        :'<p class="dz-s">Nessuna frase d\'esempio trovata.</p>')+(TOMO.attivo()?'<p><button class="btn quiet" data-tomog="'+i+
+        '">Chiedi a un amico giapponese</button></p>':"")+'</div>':"")).join("");
     h+='<p class="foot">Schema e livello dalla lista di grammatica del progetto Japanese Language Data (bozza, '+
       'CC BY-SA 4.0); esempi da Tatoeba (CC BY 2.0 FR). Le spiegazioni sono da scrivere.</p></section>';
     app.innerHTML=h;
     app.querySelectorAll("[data-gi]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.gi; gopen=gopen===i?null:i; draw(); });
+    app.querySelectorAll("[data-tomog]").forEach(b=>b.onclick=e=>{ e.stopPropagation();
+      TOMO.componi({tipo:"domanda",testo:"",rif:{g:list[+b.dataset.tomog].s}}); });
   }
   function nav(){
     const cur=mode==="esercizio"?qkind:mode;
@@ -326,6 +332,8 @@ const DZ=(function(){
     app.querySelectorAll(".dz-row").forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; open=open===i?null:i; draw(); });
     app.querySelectorAll("[data-play]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); if(open!=null) play(items[open].w); });
     KJWIRE(app);   /* 筆順 */
+    app.querySelectorAll("[data-tomo]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const w=items[open].w;
+      TOMO.componi({tipo:"parola",testo:w.k,rif:{k:w.k,r:w.r,e:String(itOf(w)||w.e||"").slice(0,120)}}); });
     const m=$("dz_more"); if(m) m.onclick=()=>{ shown+=120; draw(); };
     const a=$("dz_all"); if(a) a.onclick=()=>{ a.disabled=true;
       Promise.all(groups().map(([g])=>load(g).catch(()=>null))).then(draw); };
@@ -413,20 +421,22 @@ PATCHES = [
      '    <button class="tab" role="tab" aria-controls="app" data-v="bunka" aria-selected="false"\n'
      '      title="文化 bunka — la cultura: stagioni, canzoni, temi">文化</button>\n'),
     ("/* ===================== router ===================== */",
-     UTENTE_JS.replace("__CONTI__", conti()) + SCRITTOIO_JS + CULTURA_JS + PREF_X + DZ + STUDIO_JS + RITOCCHI_JS +
+     UTENTE_JS.replace("__CONTI__", conti()) + SCRITTOIO_JS + CULTURA_JS + PREF_X + DZ + STUDIO_JS + TOMO_JS + RITOCCHI_JS +
      "/* ===================== router ===================== */"),
     # la pagina utente: la plancia (prima pagina) e «Dati e dispositivi» accanto alle pagine che c'erano
     ('  let page="profilo";\n', '  let page="plancia";\n'),
     ('      [["profilo","Chi sei"],["ritratto","Ritratto"],["fuoco","Il tuo fuoco"],\n'
      '       ["lessico","Il lessico del fuoco"]].map(x=>',
      '      [["plancia","Plancia"],["profilo","Chi sei"],["ritratto","Ritratto"],["fuoco","Il tuo fuoco"],\n'
-     '       ["lessico","Il lessico del fuoco"],["scrittoio","Scrittoio"],["dati","Dati e dispositivi"]].map(x=>'),
+     '       ["lessico","Il lessico del fuoco"],["scrittoio","Scrittoio"],["tomo","文通"],["dati","Dati e dispositivi"]].map(x=>'),
     ('  function draw(){\n    if(page==="ritratto"){ $("app").innerHTML=viewRitratto(); wireRitratto(); animate();',
      '  function draw(){\n'
      '    if(page==="plancia"){ $("app").innerHTML=PL.view(); PL.wire(); animate();\n'
      '      $("foot").textContent="Il livello e le preferenze scelti qui valgono in tutte le sezioni."; return; }\n'
      '    if(page==="scrittoio"){ $("app").innerHTML=SC.view(); SC.wire();\n'
      '      $("foot").textContent="Le glosse sono tue: © Giorgio Berti, tutti i diritti riservati."; return; }\n'
+     '    if(page==="tomo"){ $("app").innerHTML=TOMO.vista(); TOMO.wireVista();\n'
+     '      $("foot").textContent="Le correzioni e le note del tuo amico restano sue: non entrano nelle glosse né nei dati pubblici."; return; }\n'
      '    if(page==="dati"){ $("app").innerHTML=PL.viewDati(); PL.wireDati(); animate();\n'
      '      $("foot").textContent=""; return; }\n'
      '    if(page==="ritratto"){ $("app").innerHTML=viewRitratto(); wireRitratto(); animate();'),
@@ -437,7 +447,7 @@ PATCHES = [
     ("    if(p.note) s+='<p class=\"pn pnote\">'+p.note+'</p>';\n",
      "    if(p.note) s+='<p class=\"pn pnote\">'+p.note+'</p>';\n    s+=PREFX(sel);\n"),
     ("const MOD={leggere:VO,himo:HM,esercizi:EX,lessico:LX,legami:EN,tu:TU,mame:MM,ascolto:OT};",
-     "const MOD={leggere:VO,himo:HM,esercizi:EX,lessico:LX,legami:EN,tu:TU,mame:MM,ascolto:OT,jisho:DZ,bunka:BK};\n"
+     "const MOD={leggere:VO,himo:HM,esercizi:EX,lessico:LX,legami:EN,tu:TU,mame:MM,ascolto:OT,jisho:DZ,bunka:BK,tomo:TOMO.MODULO};\n"
      "try{ SYNC.start(); }catch(e){}\ntry{ SC.applyKJ(); }catch(e){}"),
     # 縁: tre aree nuove per i kanji N3–N1 (prima finivano tutti fra «Componenti e radicali»), con i numerali
     # formali delle banconote; ogni area compare solo quando il livello di studio la raggiunge
@@ -475,7 +485,7 @@ PATCHES = [
      'diritti riservati · dati da fonti aperte: CC BY-SA 4.0 · <a href="COPYRIGHT.md">copyright</a> · '
      '<a href="LICENZE.md">fonti e licenze</a> · <a href="PRIVACY.md">privacy</a></p>'),
     # 5. stile (prima della chiusura del foglio di stile principale)
-    ("\n</style>\n</head>", "\n" + CSS + CULTURA_CSS + STUDIO_CSS + RITOCCHI_CSS + "</style>\n</head>"),
+    ("\n</style>\n</head>", "\n" + CSS + CULTURA_CSS + STUDIO_CSS + RITOCCHI_CSS + TOMO_CSS + "</style>\n</head>"),
     # Leggere: ogni volume ha il suo indirizzo (#leggere-3)
     ('  return {nav,wireNav,draw,go(k){ i=k; }};', '  return {nav,wireNav,draw,go(k){ i=k; },sub:()=>String(i+1)};'),
     # i giorni di studio restano per più di un anno: il calendario della plancia ne mostra sei mesi
@@ -486,6 +496,8 @@ PATCHES = [
      '  window.scrollTo({top:0,behavior:"instant"});\n  markMame();\n  try{ UIX.after(v); }catch(e){}\n}'),
     # all'avvio si apre la sezione dell'indirizzo (#jisho, #bunka-canzoni…), altrimenti Leggere
     ('setView("leggere");\nmarkMame();\nTOUR.wire();', 'UIX.init();\nmarkMame();\nTOUR.wire();'),
+    ('if(localStorage.getItem("n5_tour")!=="off") setTimeout(()=>{ try{ TOUR.start(); }catch(e){} },1400);',
+     'if(localStorage.getItem("n5_tour")!=="off") setTimeout(()=>{ try{ if(!TOMO.silenzio()) TOUR.start(); }catch(e){} },1400);'),
     # 縁: l'etichetta di un'area non copre il cerchio di un'altra; se sotto non c'è posto, va sopra
     ('  let C={},TILE_P=null,tileKey="",PAT=null,LBL=[],LOCAL_OUT=120;',
      '  let C={},TILE_P=null,tileKey="",PAT=null,LBL=[],OBS=[],LOCAL_OUT=120;'),

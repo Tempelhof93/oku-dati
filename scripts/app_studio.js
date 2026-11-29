@@ -40,7 +40,7 @@ const ROMA=(function(){
   const LETTERA=/[ぁ-ゖァ-ヺ]/;
   const SOLO=/^[ぁ-ゖァ-ヺー・、。\s.\-]+$/;
   /* dove non va: furigana, curve dell'accento, testi lunghi, comandi, e dove la lettura è la domanda */
-  const SKIP="h1,h2,rt,ruby,svg,canvas,script,style,input,textarea,select,.ro,.dz-tono,.tono,.mo,.bk-read,.bk-song,.bk-dia,"+
+  const SKIP=".tm,h1,h2,rt,ruby,svg,canvas,script,style,input,textarea,select,.ro,.dz-tono,.tono,.mo,.bk-read,.bk-song,.bk-dia,"+
     ".dz-ex,.tab,.pill,.chip,.bb,.bb-sheet,.top-now,.wordmark,.coin,.tour,.gtip,.ux-keys,.ck-pal,[data-noro]";
   function pass(){
     const roots=[document.getElementById("nav"),document.getElementById("app"),document.getElementById("kjPop")].filter(Boolean);

@@ -5,3 +5,7 @@ app/
 .playwright-cli/
 __pycache__/
 *.pyc
+server/dati/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

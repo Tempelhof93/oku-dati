@@ -60,6 +60,8 @@
      x:"I progressi restano nel tuo browser. Da qui puoi esportarli e importarli, e sul sito puoi tenerli "+
        "uguali su telefono e computer con un Gist privato del tuo GitHub, o attivare Claude con una tua chiave. "+
        "Sul sito Oku funziona anche senza rete e si può installare come un'app. "+
+       "Nel profilo, <b>文通</b> è la corrispondenza con un amico giapponese: gli mandi un invito, lui vede Oku in "+
+       "giapponese, corregge le tue frasi e risponde alle domande, e tutto arriva in tempo reale. "+
        "Nessun cookie, nessuna statistica.",
      go:()=>{ try{ TU.go("dati"); }catch(e){ setView("tu"); } }},
     {get sel(){ try{ return UIX.phone()?".botbar":".tabs"; }catch(e){ return ".tabs"; } },t:"豆知識",
