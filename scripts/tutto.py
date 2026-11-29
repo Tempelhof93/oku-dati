@@ -52,6 +52,7 @@ def main() -> None:
     run(str(S / "calendario.py"))            # 二十四節気, 七十二候, 雑節
     run(str(S / "prefetture.py"))            # 47 prefetture collegate a temi, dialetti, canzoni
     run(str(S / "jigen.py"))                 # origine dei kanji (字源)
+    run(str(S / "jigen_en.py"))              # …e dal Wikizionario inglese per quelli che mancano (lento, con cache)
     run(str(S / "wiki_it.py"))               # Wikipedia italiana: SOLO testo di consultazione (data/riferimento-it/)
     if (ROOT / "sources/nict/wiki_corpus_2.01.tar.gz").exists():
         run(str(S / "nict.py"))              # letture N1 (corpus NICT di Kyoto, statico dal 2011)

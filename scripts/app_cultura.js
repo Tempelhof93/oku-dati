@@ -8,13 +8,16 @@ function LOADJS(name){
 }
 /* «[漢字|かんじ]» → <ruby>; il resto è testo (escapato), gli a capo restano a capo */
 function RUBY(s){
+  /* la preferenza della plancia: sempre, solo sui kanji oltre il livello che studi, o mai */
+  const mode=typeof FURI_MODE==="function"?FURI_MODE():"sempre";
   return String(s||"").split("\n").map(line=>line.replace(/\[([^|\]]+)\|([^\]]+)\]|([^\[]+)/g,
-    (m,a,b,c)=>c!==undefined?esc(c):'<ruby>'+esc(a)+'<rt>'+esc(b)+'</rt></ruby>')).join("<br>");
+    (m,a,b,c)=>c!==undefined?esc(c):(mode==="mai"||(mode==="oltre"&&KANJI_NOTI(a)))?esc(a):
+      '<ruby>'+esc(a)+'<rt>'+esc(b)+'</rt></ruby>')).join("<br>");
 }
 
 /* ===================== 文化 — stagioni, canzoni, temi ===================== */
 const BK=(function(){
-  let page="stagioni", open=null, tema=null, q="", shown=60;
+  let page="letture", open=null, tema=null, q="", shown=60;
   const NOMI={cucina:"cucina","feste-calendario":"feste e calendario",dialetti:"dialetti",musica:"musica",
     "mito-folklore":"miti e creature",storia:"storia",architettura:"architettura","bonsai-giardino":"bonsai e giardini",
     "arti-tradizionali":"arti tradizionali",abbigliamento:"abiti","simboli-stemmi":"stemmi e simboli",
@@ -22,7 +25,9 @@ const BK=(function(){
     "manga-anime":"manga e animazione","scrittura-calligrafia":"scrittura e calligrafia",origami:"origami",
     onomatopee:"onomatopee",proverbi:"proverbi",yojijukugo:"四字熟語",keigo:"keigo",arcaismi:"arcaismi",
     gergo:"gergo e parlato",contatori:"contatori",kigo:"kigo, parole delle stagioni"};
-  const PAGES=[["stagioni","季節 stagioni"],["canzoni","歌 canzoni"],["temi","テーマ temi"]];
+  const PAGES=[["letture","読み物 letture"],["stagioni","季節 stagioni"],["canzoni","歌 canzoni"],
+    ["dialetti","方言 dialetti"],["temi","テーマ temi"]];
+  let lsrc="aozora", llv=null, llvSeen=null, showEn=false;
   function nav(){
     return '<div class="rail" id="bk_p">'+PAGES.map(([p,t])=>'<button class="pill" data-p="'+p+'" aria-pressed="'+
       (p===page)+'">'+t+'</button>').join("")+'</div>';
@@ -92,6 +97,77 @@ const BK=(function(){
     wireList(list.length);
   }
 
+  /* ---------- 読み物: testi interi ordinati per quanti kanji conosci ---------- */
+  const CAT={edifici:"edifici",persone:"persone",cultura:"cultura",storia:"storia",letteratura:"letteratura",
+    titoli:"titoli e cariche",buddhismo:"buddhismo",imperatori:"imperatori","shintō":"shintō",
+    "santuari e templi":"santuari e templi",luoghi:"luoghi",famiglie:"famiglie",strade:"strade",
+    ferrovie:"ferrovie",scuole:"scuole"};
+  function letture(){
+    const L=window.OKU_LETTURE; if(!L) return wait("letture");
+    let lvNow=5; try{ lvNow=LV(); }catch(e){}
+    if(llv==null||llvSeen!==lvNow){ llv=lvNow; llvSeen=lvNow; }   /* segue la plancia finché non scegli qui */
+    const letto=ST.d().letto||{};
+    const src=L[lsrc]||[], Q=q.toLowerCase();
+    const list=src.filter(x=>!q||x.t.includes(q)||(x.a||"").includes(q)||(x.te||"").toLowerCase().includes(Q))
+      .slice().sort((a,b)=>(b.cov[llv]-a.cov[llv])||(a.c-b.c));
+    let h='<div class="rail" id="bk_src">'+[["aozora","青空文庫 racconti"],["nict","京都 articoli (ja–en)"]].map(([s,t])=>
+      '<button class="pill" data-s="'+s+'" aria-pressed="'+(s===lsrc)+'">'+t+'</button>').join("")+'</div>'+
+      '<div class="rail" id="bk_lv"><span class="pill sep">kanji che conosci fino a</span>'+[5,4,3,2,1].map(n=>
+      '<button class="pill" data-l="'+n+'" aria-pressed="'+(n===llv)+'">N'+n+'</button>').join("")+'</div>'+
+      '<div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'+
+      '<input id="bk_q" type="search" autocomplete="off" placeholder="Cerca titolo o autore" value="'+esc(q)+'"></div>';
+    h+=list.slice(0,shown).map((x,i)=>{ const c=x.cov[llv]||0;
+      return '<button class="dz-row'+(open===i?" on":"")+'" data-i="'+i+'"><span class="dz-k">'+(letto[x.id]?"✓ ":"")+esc(x.t)+'</span>'+
+        '<span class="dz-r">'+esc(x.a||CAT[x.cat]||x.cat||"")+'</span><span class="dz-m"><span class="bk-cov"><i style="width:'+
+        Math.round(c)+'%"></i></span> '+Math.round(c)+'% · '+x.c.toLocaleString("it-IT")+' caratteri</span></button>'+
+        (open===i?'<div class="dz-card" id="bk_text"><p class="dz-s dots">Carico il testo</p></div>':""); }).join("");
+    if(list.length>shown) h+='<div class="bar"><span>'+shown+" di "+list.length+'</span><button class="btn quiet" id="bk_more">Altri</button></div>';
+    $("app").innerHTML=panel("読み物",(lsrc==="aozora"?"racconti per ragazzi di pubblico dominio, con i furigana originali":
+      "voci di Wikipedia su Kyoto con la traduzione inglese del NICT, frase per frase")+
+      " · prima i testi dove conosci più kanji",h+'<p class="foot">La percentuale è la quota di kanji del testo che '+
+      'appartengono ai livelli fino a quello scelto'+(lsrc==="aozora"?" (quelli con furigana contano come leggibili)":"")+
+      '. Fonti: Aozora Bunko (pubblico dominio); NICT, «Japanese-English Bilingual Corpus of Wikipedia\'s Kyoto Articles», CC BY-SA 3.0.</p>');
+    $("bk_src").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ lsrc=b.dataset.s; open=null; shown=60; draw(); });
+    $("bk_lv").querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{ llv=+b.dataset.l; open=null; shown=60; draw(); });
+    wireList(list.length);
+    if(open!=null&&list[open]){ const x=list[open];
+      LOADJS(x.b).then(()=>{ const T=(window.OKU_TESTI||{})[x.id], box=$("bk_text"); if(!box||!T) return;
+        box.innerHTML=lsrc==="aozora"?'<div class="bk-read">'+RUBY(T)+'</div><p class="dz-s">'+esc(x.a)+
+          ' · pubblico dominio · <a href="'+esc(x.u)+'" target="_blank" rel="noopener">scheda su Aozora Bunko</a></p>'
+          :'<p><button class="btn quiet" id="bk_en">'+(showEn?"Nascondi":"Mostra")+' l\'inglese</button></p><div class="bk-read">'+
+           T.map(s=>'<p><span class="jp">'+esc(s[0])+'</span>'+(showEn&&s[1]?'<br><small>'+esc(s[1])+'</small>':"")+'</p>').join("")+
+           '</div><p class="dz-s">'+esc(x.te||"")+' · NICT, CC BY-SA 3.0</p>';
+        box.insertAdjacentHTML("beforeend",'<div class="bar"><span class="pm">'+(letto[x.id]?"letto il "+
+          new Date(letto[x.id]).toLocaleDateString("it-IT"):"")+'</span><button class="btn quiet" id="bk_letto">'+
+          (letto[x.id]?"Segna come da leggere":"Segna come letto")+'</button></div>');
+        $("bk_letto").onclick=()=>{ const d=ST.d(); if(!d.letto||typeof d.letto!=="object") d.letto={};
+          if(d.letto[x.id]) delete d.letto[x.id]; else d.letto[x.id]=Date.now(); ST.save(); draw(); };
+        const be=$("bk_en"); if(be) be.onclick=()=>{ showEn=!showEn; draw(); };
+        try{ linkAll(box); }catch(e){} }).catch(()=>{}); }
+  }
+
+  /* ---------- 方言: registrazioni di parlato dialettale con il giapponese standard accanto ---------- */
+  function dialetti(){
+    const N=window.OKU_DIALETTI; if(!N) return wait("dialetti");
+    const reg=s=>String(s||"").replace(/^[0-9０-９]+/,"").replace(/^[ⅠⅡⅢⅣⅤⅥⅦⅧ]+/,"");
+    const list=N.filter(x=>!q||x.t.includes(q)||x.reg.includes(q));
+    let h='<div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'+
+      '<input id="bk_q" type="search" autocomplete="off" placeholder="Cerca luogo o titolo (鹿児島, 京都…)" value="'+esc(q)+'"></div>';
+    h+=list.slice(0,shown).map((x,i)=>'<button class="dz-row'+(open===i?" on":"")+'" data-i="'+i+'"><span class="dz-k">'+
+      esc(reg(x.reg))+'</span><span class="dz-r">'+x.n+' battute</span><span class="dz-m">'+esc(x.t)+'</span></button>'+
+      (open===i?'<div class="dz-card" id="bk_text"><p class="dz-s dots">Carico</p></div>':"")).join("");
+    if(list.length>shown) h+='<div class="bar"><span>'+shown+" di "+list.length+'</span><button class="btn quiet" id="bk_more">Altre</button></div>';
+    $("app").innerHTML=panel("方言",list.length+" registrazioni di parlato spontaneo da tutto il Giappone, trascritte e riportate in giapponese standard",
+      h+'<p class="foot">国立国語研究所 (NINJAL), 『方言談話資料』 e 『方言録音資料シリーズ』, CC BY 4.0. La trascrizione del '+
+      'dialetto è fonetica, in caratteri latini; sotto, la stessa battuta in giapponese standard.</p>');
+    wireList(list.length);
+    if(open!=null&&list[open]){ const x=list[open];
+      LOADJS(x.b).then(()=>{ const T=(window.OKU_TESTI||{})[x.id], box=$("bk_text"); if(!box||!T) return;
+        box.innerHTML='<div class="bk-dia">'+T.slice(0,120).map(b=>'<p><small>'+esc(b[0])+'</small><br><span class="jp">'+
+          esc(b[1])+'</span></p>').join("")+'</div><p class="dz-s">'+esc(x.rac)+' · '+esc(x.lic)+
+          ' · <a href="'+esc(x.u)+'" target="_blank" rel="noopener">NINJAL</a></p>'; }).catch(()=>{}); }
+  }
+
   /* ---------- テーマ: le voci raccolte per tema ---------- */
   function temi(){
     const I=window.OKU_TEMI; if(!I) return wait("temi");
@@ -128,9 +204,13 @@ const BK=(function(){
       const n2=$("bk_q"); if(n2){ n2.focus(); n2.setSelectionRange(n2.value.length,n2.value.length); } },300); }; }
   }
   function draw(){
-    if(page==="stagioni") stagioni(); else if(page==="canzoni") canzoni(); else temi();
+    if(page==="letture") letture(); else if(page==="stagioni") stagioni(); else if(page==="canzoni") canzoni();
+    else if(page==="dialetti") dialetti(); else temi();
     try{ SAY.wire($("app")); linkAll($("app")); }catch(e){}
   }
-  return {nav,wireNav,draw};
+  /* per la plancia: aprire una pagina, e il periodo dell'anno in corso */
+  function go(p){ page=p; open=null; tema=null; q=""; shown=60; }
+  function oggi(){ const C=window.OKU_CAL; if(!C) return null; return C.sekki[current(C).i]; }
+  return {nav,wireNav,draw,go,oggi};
 })();
 

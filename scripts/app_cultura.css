@@ -23,4 +23,27 @@
 .bk-lex p{margin:.35rem 0;font-size:.88rem;color:var(--ink-2);border-bottom:1px solid var(--line-2);padding-bottom:.35rem}
 .bk-lex b{font-size:1.05rem;color:var(--ink);font-weight:500}
 .bk-lex small{color:var(--ink-3)}
+.bk-cov{display:inline-block;width:3.2rem;height:5px;border-radius:999px;background:var(--track);overflow:hidden;vertical-align:middle}
+.bk-cov i{display:block;height:100%;background:var(--jade)}
+.bk-read{font-family:var(--mincho);font-size:1.08rem;line-height:2.1;color:var(--ink);max-height:70vh;overflow-y:auto;
+  padding-right:.4rem}
+.bk-read rt{font-size:.5em;color:var(--ink-3)}
+.bk-read p{margin:0 0 .7rem}
+.bk-read small{font-family:var(--sans);font-size:.8rem;color:var(--ink-3);line-height:1.5}
+.bk-dia p{margin:0 0 .7rem;line-height:1.6}
+.bk-dia small{color:var(--ink-3);font-size:.78rem}
+.bk-dia .jp{font-family:var(--mincho);font-size:1.02rem;color:var(--ink)}
 @media (max-width:30rem){.bk-now{flex-direction:column;gap:.4rem}.bk-sk{flex-direction:row;gap:.6rem;align-items:baseline}}
+
+/* plancia */
+.pl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:.2rem 0 .4rem}
+@media (min-width:44rem){.pl-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pl-tile{text-align:left;border:1px solid var(--line-2);background:var(--glass-2);color:var(--ink);border-radius:13px;
+  padding:.75rem .85rem;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:.15rem;min-width:0;
+  transition:border-color .2s,transform .18s}
+.pl-tile:hover{border-color:var(--ai-soft);transform:translateY(-1px)}
+.pl-tile small{font-size:.72rem;color:var(--ink-3)}
+.pl-tile b{font-size:1.5rem;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-tile b.jp{font-family:var(--mincho);font-weight:500}
+.pl-tile span{font-size:.8rem;color:var(--ink-2);line-height:1.4}
+.pl-sez b{font-size:1.1rem}

@@ -21,6 +21,31 @@ APP = ROOT / "app"
 # il modulo 文化 (stagioni, canzoni, temi) e i caricatori condivisi stanno in file propri
 CULTURA_JS = (Path(__file__).parent / "app_cultura.js").read_text(encoding="utf-8")
 CULTURA_CSS = (Path(__file__).parent / "app_cultura.css").read_text(encoding="utf-8")
+UTENTE_JS = (Path(__file__).parent / "app_utente.js").read_text(encoding="utf-8")
+SITO_CLAUDE_JS = (Path(__file__).parent / "app_sito_claude.js").read_text(encoding="utf-8")
+
+
+def conti() -> str:
+    """Quanti contenuti ci sono, per la plancia (contati dai file di app/dati)."""
+    import json as _j
+    import re as _re
+    d = APP / "dati"
+    gruppi = {}
+    for f in d.glob("parole-*.js"):
+        gruppi[f.stem.replace("parole-", "")] = f.read_text(encoding="utf-8").count('{"k":')
+    def n(name, key):
+        p = d / name
+        if not p.exists():
+            return 0
+        t = p.read_text(encoding="utf-8")
+        m = _re.search(r"window\.%s=(.*);\s*$" % key, t, _re.S)
+        return _j.loads(m.group(1)) if m else None
+    let = n("letture.js", "OKU_LETTURE") or {"aozora": [], "nict": []}
+    kj = (d / "kanji.js").read_text(encoding="utf-8").count('":{"lv":') if (d / "kanji.js").exists() else 0
+    return _j.dumps({"gruppi": gruppi, "parole": sum(gruppi.values()), "kanji": kj,
+                     "grammatica": len(n("grammatica.js", "OKU_GRAM") or []),
+                     "letture": len(let["aozora"]) + len(let["nict"]), "canzoni": len(n("canzoni.js", "OKU_CANZ") or []),
+                     "dialetti": len(n("dialetti.js", "OKU_DIALETTI") or [])})
 
 PREF_X = r"""
 /* la carta del Giappone: ciò che i dati raccolti sanno della prefettura (app/dati/prefetture.js) */
@@ -105,7 +130,8 @@ const DZ=(function(){
   }
   let player=null;
   function play(w){
-    const src=w.u?"audio/umano/"+w.u:w.h?"audio/tts/"+w.h:null;
+    const vc=VOCE(), src=vc==="dispositivo"?null:vc==="sintetica"?(w.h?"audio/tts/"+w.h:null)
+      :w.u?"audio/umano/"+w.u:w.h?"audio/tts/"+w.h:null;
     if(!src){ SAY.say(w.r); return; }
     try{ if(player) player.pause(); player=new Audio(src);
       player.play().catch(()=>SAY.say(w.r)); }catch(e){ SAY.say(w.r); }
@@ -115,7 +141,7 @@ const DZ=(function(){
     const it=itOf(w);
     return '<button class="dz-row'+(open===i?" on":"")+'" data-i="'+i+'"><span class="dz-k">'+esc(w.k)+'</span>'+
       '<span class="dz-r">'+(w.k!==w.r?esc(w.r):"")+'</span><span class="dz-m">'+
-      (it?esc(it):enTag+esc((w.e||"").split("; ").slice(0,3).join("; ")))+'</span></button>';
+      (it?esc(it):EN_OK()?enTag+esc((w.e||"").split("; ").slice(0,3).join("; ")):"")+'</span></button>';
   }
   function fonte(e){
     const m=/^tatoeba:(\d+)/.exec(e[4]||"");
@@ -129,12 +155,13 @@ const DZ=(function(){
       '<div class="dz-head"><span class="dz-big jp">'+ruby(w)+'</span>'+
       '<button class="spk" data-play="1" aria-label="Ascolta '+esc(w.k)+'" title="Ascolta">'+SPK+'</button></div>'+
       (w.a!=null?tono(w.r,w.a):'<p class="dz-s">accento: non presente nelle fonti</p>')+
-      '<p class="dz-gl">'+(it?esc(it):enTag+esc(w.e||"")+' <small class="dz-s">· glossa italiana da scrivere</small>')+'</p>'+
+      '<p class="dz-gl">'+(it?esc(it):(EN_OK()?enTag+esc(w.e||"")+" ":"")+'<small class="dz-s">· glossa italiana da scrivere</small>')+'</p>'+
       (w.s?'<p class="dz-s">fuori dalle liste JLPT · livello stimato dal kanji più difficile</p>':"")+
       (kj.length?'<div class="dz-kjs">'+kj.map(c=>{ const o=K[c], gl=(KJ[c]&&KJ[c][1])||o.en||"";
         return '<div class="dz-kj"><b class="jp">'+c+'</b><span><small>N'+o.lv+(o.st?" stimato":"")+
           (o.on?" · "+esc(o.on):"")+(o.kun?" · "+esc(o.kun):"")+'</small><br>'+esc(gl)+
-          (o.o?'<br><small class="dz-o">字源'+(o.ot?" "+esc(o.ot):"")+": "+esc(o.o.split("\n")[0].slice(0,150))+'</small>':"")+
+          (o.o?'<br><small class="dz-o">字源'+(o.ot?" "+esc(o.ot):"")+": "+esc(o.o.split("\n")[0].slice(0,150))+'</small>'
+            :o.oe?'<br><small class="dz-o">字源 <i class="dz-en">en</i> '+esc(o.oe.split("\n")[0].slice(0,170))+'</small>':"")+
           '</span><span class="dz-strk"><button class="cbtn" data-tr="'+c+'" data-f="'+(o.st?"estensione":"n"+o.lv)+
           '" title="Ordine dei tratti">筆順</button><span></span></span></div>'; }).join("")+'</div>':"")+
       (ex.length?'<div class="dz-ex">'+ex.map(e=>'<p><span class="dz-ja">'+esc(e[0])+'</span>'+
@@ -144,7 +171,11 @@ const DZ=(function(){
         :w.h?"voce sintetica (Open JTalk, HTS Mei)":"")+'</p></div>';
   }
   const groups=()=>(est?GE:GL);
-  function start(){ if(!grp){ let lv=5; try{ lv=LV(); }catch(e){} grp="n"+lv; } }
+  /* il gruppo segue il livello scelto nella plancia, finché qui non se ne sceglie un altro */
+  let lvSeen=null;
+  function start(){ let lv=5; try{ lv=LV(); }catch(e){}
+    if(!grp||lvSeen!==lv){ grp=(est?"est-n":"n")+lv; lvSeen=lv; } }
+  function go(o){ if(o.mode) mode=o.mode; if(o.qkind) qkind=o.qkind; qz=null; }
   /* ---------- esercizio: lettura (kanji → kana) e accento. Non servono glosse italiane.
      Ripetizione a scatole (Leitner, 0–5) salvata nei progressi dell'app: ST.d().dz["parola|lettura"]. */
   let mode="consulta", qz=null, qkind="lettura";
@@ -175,6 +206,7 @@ const DZ=(function(){
     if(!qz||qz.done) return;
     const ok=String(v)===String(qz.ans), B=box(), key=qz.w.k+"|"+qz.w.r;
     B[key]=ok?Math.min(5,(B[key]??0)+1):0;
+    const d=ST.d(); if(!d.dzg||typeof d.dzg!=="object") d.dzg={}; d.dzg[key]=grp.replace("est-","");  /* per i progressi per livello */
     qz.done={v,ok}; try{ ST.save(); }catch(e){}
     play(qz.w); draw();
   }
@@ -297,7 +329,7 @@ const DZ=(function(){
       Promise.all(groups().map(([g])=>load(g).catch(()=>null))).then(draw); };
     try{ linkAll(app); }catch(e){}
   }
-  return {start,nav,wireNav,draw};
+  return {start,nav,wireNav,draw,go};
 })();
 
 """
@@ -374,12 +406,30 @@ PATCHES = [
      '    <button class="tab" role="tab" aria-controls="app" data-v="bunka" aria-selected="false"\n'
      '      title="文化 bunka — la cultura: stagioni, canzoni, temi">文化</button>\n'),
     ("/* ===================== router ===================== */",
-     CULTURA_JS + PREF_X + DZ + "/* ===================== router ===================== */"),
+     UTENTE_JS.replace("__CONTI__", conti()) + CULTURA_JS + PREF_X + DZ +
+     "/* ===================== router ===================== */"),
+    # la pagina utente: la plancia (prima pagina) e «Dati e dispositivi» accanto alle pagine che c'erano
+    ('  let page="profilo";\n', '  let page="plancia";\n'),
+    ('      [["profilo","Chi sei"],["ritratto","Ritratto"],["fuoco","Il tuo fuoco"],\n'
+     '       ["lessico","Il lessico del fuoco"]].map(x=>',
+     '      [["plancia","Plancia"],["profilo","Chi sei"],["ritratto","Ritratto"],["fuoco","Il tuo fuoco"],\n'
+     '       ["lessico","Il lessico del fuoco"],["dati","Dati e dispositivi"]].map(x=>'),
+    ('  function draw(){\n    if(page==="ritratto"){ $("app").innerHTML=viewRitratto(); wireRitratto(); animate();',
+     '  function draw(){\n'
+     '    if(page==="plancia"){ $("app").innerHTML=PL.view(); PL.wire(); animate();\n'
+     '      $("foot").textContent="Il livello e le preferenze scelti qui valgono in tutte le sezioni."; return; }\n'
+     '    if(page==="dati"){ $("app").innerHTML=PL.viewDati(); PL.wireDati(); animate();\n'
+     '      $("foot").textContent=""; return; }\n'
+     '    if(page==="ritratto"){ $("app").innerHTML=viewRitratto(); wireRitratto(); animate();'),
+    ('    $("foot").textContent="Quello che scrivi qui resta sul tuo dispositivo e segue il tuo account.";\n  }\n  return {nav,wireNav,draw};',
+     '    $("foot").textContent="Quello che scrivi qui resta sul tuo dispositivo e segue il tuo account.";\n  }\n'
+     '  return {nav,wireNav,draw,go:p=>{ page=p; setView("tu"); }};'),
     # la scheda della prefettura sulla carta: sotto la nota, ciò che sanno i dati raccolti
     ("    if(p.note) s+='<p class=\"pn pnote\">'+p.note+'</p>';\n",
      "    if(p.note) s+='<p class=\"pn pnote\">'+p.note+'</p>';\n    s+=PREFX(sel);\n"),
     ("const MOD={leggere:VO,himo:HM,esercizi:EX,lessico:LX,legami:EN,tu:TU,mame:MM,ascolto:OT};",
-     "const MOD={leggere:VO,himo:HM,esercizi:EX,lessico:LX,legami:EN,tu:TU,mame:MM,ascolto:OT,jisho:DZ,bunka:BK};"),
+     "const MOD={leggere:VO,himo:HM,esercizi:EX,lessico:LX,legami:EN,tu:TU,mame:MM,ascolto:OT,jisho:DZ,bunka:BK};\n"
+     "try{ SYNC.start(); }catch(e){}"),
     # la guida iniziale conta le sezioni
     ('{sel:".tabs",t:"Sette sezioni",\n     x:"Leggere sono gli otto volumi sui kanji; Esercizi il ripasso; Lessico le parole per nuclei; "+',
      '{sel:".tabs",t:"Nove sezioni",\n     x:"Leggere sono gli otto volumi sui kanji; Esercizi il ripasso; Lessico le parole per nuclei; "+\n'
@@ -406,6 +456,11 @@ PATCHES = [
 
 SITO = "https://tempelhof93.github.io/oku/"
 SITE_PATCHES = [
+    # Claude con la chiave dell'utente e il download dei file: prima di USE, che i moduli chiamano subito
+    ('const USE=n=>{ try{ return Promise.resolve(claude.use(n)).catch(()=>null); }\n'
+     '  catch(e){ return Promise.resolve(null); } };',
+     SITO_CLAUDE_JS + 'const USE=n=>{ try{ return Promise.resolve(claude.use(n)).catch(()=>null); }\n'
+     '  catch(e){ return Promise.resolve(OKU_LOCALE(n)); } };'),
     ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
      '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
      '<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700'

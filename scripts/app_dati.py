@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 D = ROOT / "data"
 APP = ROOT / "app"
 OUT = APP / "dati"
+SRC_W = ROOT / "sources" / "wiktionary"
 
 
 def w(path: Path, s: str) -> None:
@@ -60,6 +61,8 @@ def main():
     comp.update({k: v for k, v in js_object(EST / "kanji-est.js", "COMP_EST").items() if k not in comp})
     t = (D / "kanji-origine.js").read_text(encoding="utf-8")
     orig = json.loads("{" + t.split("Object.assign(globalThis.KJ_ORIGINE || {}, {\n", 1)[1].rsplit("\n});", 1)[0] + "}")
+    oe_p = SRC_W / "origine-en.json"
+    orig_en = json.loads(oe_p.read_text(encoding="utf-8")).get("origini", {}) if oe_p.exists() else {}
     K = {}
     for k, m in meta.items():
         rec = {"lv": m["lv"], "en": "; ".join(m.get("en", [])[:4]), "on": "、".join(m.get("on", [])),
@@ -71,6 +74,8 @@ def main():
         if k in orig:
             rec["ot"] = orig[k]["tipo"]
             rec["o"] = orig[k]["testo"][:600]
+        elif k in orig_en:   # seconda fonte, in inglese: Wikizionario inglese (jigen_en.py)
+            rec["oe"] = orig_en[k]["testo"][:600]
         K[k] = rec
     w(OUT / "kanji.js", "/* Oku — kanji di tutti i livelli (scripts/app_dati.py). Fonti: KANJIDIC2, KRADFILE, Wikizionario "
                         "(字源). CC BY-SA 4.0 */\nwindow.OKU_KANJI=" + js(K) + ";\n")
@@ -240,6 +245,75 @@ def main():
           f"(window.OKU_TEMA=window.OKU_TEMA||{{}})[{js(d['tema'])}]=" + js({"v": voci, "l": lex}) + ";\n")
         idx.append([d["tema"], len(voci), len(d["lessico_jmdict"])])
     w(OUT / "temi.js", "window.OKU_TEMI=" + js(idx) + ";\n")
+
+    # ---------------------------------------------------------------- letture graduate (in pacchetti da ~1 MB)
+    def bundles(prefix: str, items: list, size_kb: int = 900) -> list[int]:
+        """Divide items [(id, payload)] in file da circa size_kb; restituisce l'indice del pacchetto per ogni item."""
+        for old in OUT.glob(f"{prefix}-*.js"):
+            old.unlink()
+        where, cur, n, acc = [], {}, 0, 0
+        for iid, payload in items:
+            s = len(js(payload).encode("utf-8"))
+            if cur and acc + s > size_kb * 1024:
+                w(OUT / f"{prefix}-{n}.js", f"Object.assign(window.OKU_TESTI=window.OKU_TESTI||{{}},{js(cur)});\n")
+                cur, n, acc = {}, n + 1, 0
+            cur[iid] = payload
+            acc += s
+            where.append(n)
+        if cur:
+            w(OUT / f"{prefix}-{n}.js", f"Object.assign(window.OKU_TESTI=window.OKU_TESTI||{{}},{js(cur)});\n")
+        return where
+
+    ao_p = D / "letture" / "aozora.json"
+    if ao_p.exists():
+        ao = json.loads(ao_p.read_text(encoding="utf-8"))
+        items = [(f"a{x['id']}", (ROOT / x["file_furigana"]).read_text(encoding="utf-8")) for x in ao]
+        where = bundles("letture-aozora", items)
+        A = [{"id": f"a{x['id']}", "b": f"letture-aozora-{where[i]}", "t": x["titolo"], "tk": x.get("titolo_kana"),
+              "a": x["autore"], "c": x["caratteri"], "lv": x["lv_lettura"],
+              "cov": {k[-1]: v for k, v in x["copertura_con_furigana_pct"].items()},
+              "inc": x["incipit"][:90], "u": x["url"]} for i, x in enumerate(ao)]
+    else:
+        A = []
+    ky_dir = D / "letture" / "kyoto"
+    K = []
+    if (ky_dir / "_indice.json").exists():
+        idx_k = json.loads((ky_dir / "_indice.json").read_text(encoding="utf-8"))
+        # selezione: brevi (≤ 12 frasi), leggibili (≥ 95% dei kanji entro N1), al massimo 1.500, varie per categoria
+        cand = [x for x in idx_k if x["frasi"] <= 12 and x["copertura_kanji_pct"]["≤N1"] >= 95 and x["caratteri"] >= 120]
+        cand.sort(key=lambda x: (-x["copertura_kanji_pct"]["≤N2"], x["caratteri"]))
+        per_cat, sel = {}, []
+        for x in cand:
+            if per_cat.get(x["categoria"], 0) < 110 and len(sel) < 1500:
+                per_cat[x["categoria"]] = per_cat.get(x["categoria"], 0) + 1
+                sel.append(x)
+        want = {x["id"] for x in sel}
+        body = {}
+        for f in sorted(ky_dir.glob("*.jsonl")):
+            for line in f.open(encoding="utf-8"):
+                a = json.loads(line)
+                if a["id"] in want:
+                    body[a["id"]] = [[s["ja"], s["en"]] for s in a["frasi"]]
+        sel = [x for x in sel if x["id"] in body]
+        where = bundles("letture-nict", [(f"k{x['id']}", body[x["id"]]) for x in sel])
+        K = [{"id": f"k{x['id']}", "b": f"letture-nict-{where[i]}", "t": x["titolo"], "te": x["titolo_en"],
+              "cat": x["categoria"], "c": x["caratteri"], "lv": x["lv_lettura"],
+              "cov": {k[-1]: v for k, v in x["copertura_kanji_pct"].items()}, "inc": x["incipit"][:90]}
+             for i, x in enumerate(sel)]
+    w(OUT / "letture.js", "/* Oku — letture graduate: Aozora Bunko (pubblico dominio) e corpus NICT di Kyoto "
+      "(CC BY-SA 3.0: «Japanese-English Bilingual Corpus of Wikipedia's Kyoto Articles», NICT) */\n"
+      "window.OKU_LETTURE=" + js({"aozora": A, "nict": K}) + ";\n")
+
+    # ---------------------------------------------------------------- dialetti NINJAL (per regione, in pacchetti)
+    nj_p = D / "dialetti" / "ninjal.json"
+    if nj_p.exists():
+        nj = json.loads(nj_p.read_text(encoding="utf-8"))
+        items = [(f"d{i}", [[b["dialetto"], b["standard"]] for b in r["battute"]]) for i, r in enumerate(nj)]
+        where = bundles("dialetti", items)
+        N = [{"id": f"d{i}", "b": f"dialetti-{where[i]}", "reg": r["regione"], "t": r["titolo"],
+              "rac": r["raccolta"], "n": len(r["battute"]), "u": r["url"], "lic": r["licenza"]} for i, r in enumerate(nj)]
+        w(OUT / "dialetti.js", "/* Oku — dialetti: 国立国語研究所 (NINJAL), 『方言談話資料』『方言録音資料シリーズ』, CC BY 4.0 */\n"
+          "window.OKU_DIALETTI=" + js(N) + ";\n")
     shutil.copy2(ROOT / "LICENZE.md", APP / "LICENZE.md")   # online l'attribuzione delle fonti deve viaggiare con l'app
     print(f"audio sintetico copiato: {copiati} file nuovi · gruppi: " +
           ", ".join(f"{g} {len(v)}" for g, v in gruppi.items()))

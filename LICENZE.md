@@ -19,6 +19,7 @@ Url, sha256 e data di ogni file sono in `sources/MANIFEST.json`; la sigla nel ca
 | (colonne radicali) | Kanji alive | `language-data/japanese-radicals.csv` | 2026-11-22 | CC BY 4.0 | «Kanji alive, kanjialive.com, CC BY 4.0» | sì |
 | `tatoeba` | Tatoeba | esportazioni per lingua (jpn, ita, eng, link, trascrizioni) | 2026-11-21 | CC BY 2.0 FR (alcune frasi CC0) | **autore di ogni frase** (campo `autore`) + link tatoeba.org | sì, con attribuzione per frase |
 | `jawp` | Wikipedia in giapponese | API, titoli + prima frase degli articoli | data di estrazione | CC BY-SA 4.0 | «Wikipedia, contributori» + URL dell'articolo (campo `wp`) | sì |
+| `enwt` (字源) | Wikizionario inglese, sezione «Glyph origin» (testo reso da TextExtracts) | `sources/wiktionary/origine-en.json`, campo `oe` di `dati/kanji.js` | data di estrazione | CC BY-SA 4.0 | «Wiktionary, contributors» + URL | sì — solo per i kanji senza origine nel Wikizionario giapponese |
 | `itwp` | Wikipedia in italiano | API TextExtracts, prime 3 frasi degli articoli collegati via Wikidata (`data/riferimento-it/`) | data di estrazione | CC BY-SA 4.0 | «Wikipedia, contributori» + URL (campo `url`) | sì — **solo testo di consultazione** per chi scrive, mai nei campi italiani dell'app |
 | `wd` | Wikidata | API, etichette en/it, nome in kana, date | data di estrazione | CC0 | non richiesta (consigliata) | sì |
 | `jawt` | Wikizionario in giapponese | categorie 「日本語 季語」 | data di estrazione | CC BY-SA 4.0 | «Wikizionario, contributori» + URL (campo `wt`) | sì |
