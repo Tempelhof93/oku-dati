@@ -32,6 +32,8 @@ SRC_W = ROOT / "sources" / "wiktionary"
 
 
 def w(path: Path, s: str) -> None:
+    # caratteri illeggibili nelle fonti (U+FFFD, decodifiche Shift-JIS fallite): 〓, il segno giapponese convenzionale
+    s = s.replace("�", "〓")
     path.write_text(s, encoding="utf-8")
     print(f"  {path.relative_to(ROOT).as_posix()}  {len(s.encode('utf-8')) / 1024:.0f} KB")
 
