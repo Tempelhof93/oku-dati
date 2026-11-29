@@ -22,6 +22,7 @@ const SC=(function(){
   /* ---- glosse delle parole ---- */
   const codaParole=P=>P.filter(w=>!w.m&&!glossa(w.k,w.r));
   function vParole(){
+    if(!OKU_LOADED["kanji-det"]) wait("kanji-det");
     const P=(window.OKU_PAROLE||{})[grp];
     let h='<div class="rail" id="sc_g">'+GRUPPI.map(([g,t])=>'<button class="pill" data-g="'+g+'" aria-pressed="'+
       (g===grp)+'">'+t+'</button>').join("")+'</div>';
@@ -71,6 +72,7 @@ const SC=(function(){
   const codaKanji=()=>Object.entries(window.OKU_KANJI||{}).filter(([k,o])=>o.lv===klv&&!o.it&&
     !(S().k[k]&&S().k[k].m)&&!(KJ[k]&&KJ[k][1]&&!/^en: /.test(KJ[k][1])));
   function vKanji(){
+    if(!OKU_LOADED["kanji-det"]) wait("kanji-det");
     const coda=codaKanji();
     let h='<div class="rail" id="sc_kl">'+[4,3,2,1].map(n=>'<button class="pill" data-l="'+n+'" aria-pressed="'+
       (n===klv)+'">N'+n+'</button>').join("")+'</div><p class="pm">N'+klv+' · '+coda.length+' kanji senza glossa italiana</p>';
@@ -137,7 +139,7 @@ const SC=(function(){
       const v=S().rv[x.id]||{}; S().rv[x.id]={esito:v.esito||"",nota:inp.value.trim(),t:Date.now()}; ST.save(); });
   }
 
-  function view(){
+  function vista(){   /* non «view»: è il nome della variabile globale della sezione corrente */
     const n=Object.values(S().p).filter(v=>v&&v.m).length+Object.values(S().k).filter(v=>v&&v.m).length;
     const body=tab==="parole"?vParole():tab==="kanji"?vKanji():tab==="accento"?vAccento():vRevisione();
     return '<section class="panel glass"><h1>Scrittoio</h1><p class="kicker">'+n+(n===1?" glossa scritta":" glosse scritte")+" · si salvano da sole"+
@@ -148,6 +150,6 @@ const SC=(function(){
     document.querySelectorAll("#sc_tab [data-t]").forEach(b=>b.onclick=()=>{ tab=b.dataset.t; TU.go("scrittoio"); });
     if(tab==="parole") wParole(); else if(tab==="kanji") wKanji(); else if(tab==="accento") wAccento(); else wRevisione();
   }
-  return {view,wire,applyKJ,glossa};
+  return {view:vista,wire,applyKJ,glossa};
 })();
 

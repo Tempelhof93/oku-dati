@@ -273,7 +273,7 @@ const DZ=(function(){
       '<path d="M20 20l-3.5-3.5"/></svg><input id="dz_q" type="search" autocomplete="off" '+
       'placeholder="Cerca: kanji, kana, italiano, inglese" value="'+esc(q)+'"></div>':"")+
       '<div class="rail" id="dz_g">'+groups().map(([g,t])=>'<button class="pill" data-g="'+g+'" aria-pressed="'+
-      (g===grp)+'">'+t+'</button>').join("")+'<span class="pill sep">·</span>'+
+      (g===grp)+'">'+t+'</button>').join("")+
       '<button class="pill" id="dz_est" aria-pressed="'+est+'" title="Parole frequenti fuori dalle liste JLPT">'+
       'Estensione</button></div>';
   }
@@ -291,6 +291,8 @@ const DZ=(function(){
   }
   function draw(){
     const app=$("app");
+    /* letture, tratti e origine dei kanji arrivano con il dizionario: al primo arrivo si ridisegna */
+    if(!OKU_LOADED["kanji-det"]) LOADJS("kanji-det").then(()=>{ if(view==="jisho") draw(); }).catch(()=>{});
     if(mode==="grammatica") return drawGram();
     if(!loaded[grp]){
       app.innerHTML='<section class="panel glass"><h1>辞書</h1><p class="kicker dots">Carico le parole</p></section>';
@@ -385,8 +387,13 @@ CSS = r"""
 .dz-ex small{font-size:.72rem;color:var(--ink-3)}
 .dz-ex a{color:var(--ink-3)}
 .pref-x .pn small{color:var(--ink-3)}
-.foot.legal{font-size:.7rem;opacity:.75;margin-top:2.2rem}
-.foot.legal a{color:var(--ink-3)}
+.foot.legal{font-size:.72rem;margin-top:2.2rem}
+/* accessibilità: il rosso del testo evidenziato nei volumi, in chiaro, arriva a 4,5:1 (in scuro va già bene) */
+:root{--ai-txt:#9F4428}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ai-txt:var(--ai)}}
+:root[data-theme="dark"]{--ai-txt:var(--ai)}
+.vol .big{color:var(--ai-txt)}
+.foot.legal,.foot.legal a{color:var(--ink-2)}
 @media (max-width:30rem){.dz-row{grid-template-columns:auto 1fr}.dz-m{grid-column:1/-1}}
 """
 
@@ -437,6 +444,27 @@ PATCHES = [
     ("const MOD={leggere:VO,himo:HM,esercizi:EX,lessico:LX,legami:EN,tu:TU,mame:MM,ascolto:OT};",
      "const MOD={leggere:VO,himo:HM,esercizi:EX,lessico:LX,legami:EN,tu:TU,mame:MM,ascolto:OT,jisho:DZ,bunka:BK};\n"
      "try{ SYNC.start(); }catch(e){}\ntry{ SC.applyKJ(); }catch(e){}"),
+    # 縁: tre aree nuove per i kanji N3–N1 (prima finivano tutti fra «Componenti e radicali»), con i numerali
+    # formali delle banconote; ogni area compare solo quando il livello di studio la raggiunge
+    ('    {id:"n4",n:"四",t:"N4 — oltre i volumi",vol:-3}\n  ];',
+     '    {id:"n4",n:"四",t:"N4 — oltre i volumi",vol:-3},\n'
+     '    {id:"n3",n:"参",t:"N3 — a metà strada",vol:-4,lv:3},{id:"n2",n:"弐",t:"N2 — giornali e lavoro",vol:-5,lv:2},\n'
+     '    {id:"n1",n:"壱",t:"N1 — la lingua piena",vol:-6,lv:1}\n  ];'),
+    ('lx:"#C08A5A",cp:"#8E8274",nt:"#6E9A7E",n4:"#7E6AA0"};',
+     'lx:"#C08A5A",cp:"#8E8274",nt:"#6E9A7E",n4:"#7E6AA0",n3:"#B0705E",n2:"#86944A",n1:"#A27A44"};'),
+    ('    AREAS.forEach(a=>add("A:"+a.id,"area",a.t,a.id,{g:a.n,vol:a.vol}));',
+     '    AREAS.forEach(a=>add("A:"+a.id,"area",a.t,a.id,Object.assign({g:a.n,vol:a.vol},a.lv?{lv:a.lv}:{})));'),
+    ('add("K:"+k,"kanji",k,lv===4?"n4":(vol>0?"v"+vol:"cp"),{gloss:gl,vol,lv:lv||5}));',
+     'add("K:"+k,"kanji",k,vol>0?"v"+vol:(lv>=1&&lv<=4?"n"+lv:"cp"),{gloss:gl,vol,lv:lv||5}));'),
+    # accessibilità: il pulsante del profilo è una scheda, quindi deve stare in un gruppo di schede (tablist)
+    ('  <button class="tab userbtn" role="tab"',
+     '  <div role="tablist" aria-label="Il tuo profilo" style="display:contents">\n'
+     '  <button class="tab userbtn" role="tab"'),
+    ('    </svg></button>\n  <button class="coin"', '    </svg></button></div>\n  <button class="coin"'),
+    # accessibilità: il testo secondario (--ink-3) arriva a 4,5:1 su tutti gli sfondi (WCAG AA); in chiaro
+    # anche --ink-2 scende un poco, perché i tre livelli di testo restino distinti
+    ('--paper:#E9DCCB; --ink:#3B2E27; --ink-2:#6B5A4E; --ink-3:#8E7A64;',
+     '--paper:#E9DCCB; --ink:#3B2E27; --ink-2:#584A3F; --ink-3:#6D5E4D;'),
     # copyright: nel sorgente, nei metadati e in fondo alla pagina
     ('<!DOCTYPE html>\n<html lang="it">\n',
      '<!DOCTYPE html>\n<!--\n  Oku — studio del giapponese dall\'N5 all\'N1.\n'
@@ -491,6 +519,10 @@ def main():
         if n != 1:
             sys.exit(f"ancora trovata {n} volte (attesa 1): {old[:70]!r}")
         t = t.replace(old, new)
+    # accessibilità, tema scuro: --ink-3 compare due volte (tema automatico e tema scelto a mano)
+    if t.count("--ink-3:#7A7466;") != 2:
+        sys.exit("ancora del tema scuro non trovata due volte")
+    t = t.replace("--ink-3:#7A7466;", "--ink-3:#969081;")
     # la guida: si sostituisce l'intero elenco dei passi (scripts/app_guida.js)
     a, b = "  const STEPS=[\n", "\n  ];\n  function place(){"
     if t.count(a) != 1 or t.count(b) != 1:
@@ -501,7 +533,9 @@ def main():
     # versione per l'artifact di claude.ai: font da Google (l'unica fonte di fogli di stile consentita lì)
     art = ROOT / "work" / "artifact"
     art.mkdir(parents=True, exist_ok=True)
-    (art / "index.html").write_text(t, encoding="utf-8")
+    # l'anteprima della scheda su claude.ai (la stessa immagine dei link condivisi del sito)
+    (art / "index.html").write_text(t.replace("<title>Oku</title>\n", '<title>Oku</title>\n'
+                                              '<link rel="artifact-thumbnail" href="anteprima.png">\n', 1), encoding="utf-8")
     # versione per il sito (GitHub Pages): font ospitati, icona, anteprima dei link, nessuna richiesta a terzi
     site = t
     if (APP / "font" / "font.css").exists():

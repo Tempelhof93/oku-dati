@@ -61,3 +61,5 @@
 .sc-rev p{margin:0 0 .3rem}
 .sc-nota{flex:1;min-width:8rem;border:1px solid var(--line-2);background:var(--glass);color:var(--ink);border-radius:999px;
   padding:.3rem .8rem;font:inherit;font-size:.84rem}
+
+.bk-lab{align-self:center;font-size:.78rem;color:var(--ink-3);padding:0 .3rem;white-space:nowrap}

@@ -112,7 +112,7 @@ const BK=(function(){
       .slice().sort((a,b)=>(b.cov[llv]-a.cov[llv])||(a.c-b.c));
     let h='<div class="rail" id="bk_src">'+[["aozora","青空文庫 racconti"],["nict","京都 articoli (ja–en)"]].map(([s,t])=>
       '<button class="pill" data-s="'+s+'" aria-pressed="'+(s===lsrc)+'">'+t+'</button>').join("")+'</div>'+
-      '<div class="rail" id="bk_lv"><span class="pill sep">kanji che conosci fino a</span>'+[5,4,3,2,1].map(n=>
+      '<div class="rail" id="bk_lv"><span class="bk-lab">kanji che conosci fino a</span>'+[5,4,3,2,1].map(n=>
       '<button class="pill" data-l="'+n+'" aria-pressed="'+(n===llv)+'">N'+n+'</button>').join("")+'</div>'+
       '<div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'+
       '<input id="bk_q" type="search" autocomplete="off" placeholder="Cerca titolo o autore" value="'+esc(q)+'"></div>';

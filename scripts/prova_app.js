@@ -1,0 +1,83 @@
+/* Prova automatica di Oku: eseguita da scripts/prova_app.py con «playwright-cli run-code».
+   __URL__ e __AXE__ vengono sostituiti dallo script Python prima dell'esecuzione. */
+async page => {
+  const out = {errori: [], passi: [], a11y: []};
+  page.on("pageerror", e => out.errori.push("errore nella pagina: " + e.message));
+  page.on("console", m => { if (m.type() === "error" && !/favicon/.test(m.text())) out.errori.push("console: " + m.text()); });
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  await page.setViewportSize({width: 1280, height: 900});
+  await page.goto("__URL__");
+  await page.evaluate(() => { try { localStorage.setItem("n5_tour", "off"); } catch (e) {} });
+  await page.reload();
+  await sleep(2500);
+
+  /* ogni passo: un'azione nella pagina, un'attesa, una verifica che restituisce "" se va bene */
+  const passi = [
+    ["Leggere: i volumi", "setView('leggere')", 600, "document.querySelector('.vol')?'':'nessun volume'"],
+    ["紐解く", "setView('himo')", 800, "document.querySelector('#app').innerText.length>40?'':'vuoto'"],
+    ["Esercizi", "setView('esercizi')", 800, "document.querySelector('#app .panel')?'':'nessun pannello'"],
+    ["Lessico", "setView('lessico')", 800, "document.querySelector('#app .panel')?'':'nessun pannello'"],
+    ["Ascolto", "setView('ascolto')", 800, "document.querySelector('#app .panel')?'':'nessun pannello'"],
+    ["縁", "setView('legami')", 1500, "document.querySelector('.gstage')?'':'nessuna mappa'"],
+    ["豆知識", "setView('mame')", 600, "document.querySelector('.mcard')?'':'nessuna voce'"],
+    ["辞書: elenco", "DZ.go({mode:'consulta'});setView('jisho')", 3000, "document.querySelectorAll('.dz-row').length>10?'':'nessuna parola'"],
+    ["辞書: scheda", "document.querySelectorAll('.dz-row')[3].click()", 800, "document.querySelector('.dz-card')?'':'nessuna scheda'"],
+    ["辞書: tratti", "document.querySelector('[data-tr]').click()", 2500, "document.querySelectorAll('.dz-sv path').length>1?'':'nessun tratto'"],
+    ["辞書: ricerca", "(()=>{const i=document.getElementById('dz_q');i.value='学校';i.dispatchEvent(new Event('input'));})()", 1200, "document.querySelectorAll('.dz-row').length>0?'':'nessun risultato'"],
+    ["辞書: ricerca azzerata", "(()=>{const i=document.getElementById('dz_q');if(i){i.value='';i.dispatchEvent(new Event('input'));}})()", 800, "''"],
+    ["文法", "DZ.go({mode:'grammatica'});setView('jisho')", 3000, "document.querySelectorAll('[data-gi]').length>10?'':'nessun punto'"],
+    ["Esercizio: lettura", "DZ.go({mode:'esercizio',qkind:'lettura'});setView('jisho')", 2500, "document.querySelectorAll('.opt').length===4?'':'opzioni: '+document.querySelectorAll('.opt').length"],
+    ["Esercizio: risposta", "document.querySelector('.opt').click()", 800, "document.querySelector('.fb')?'':'nessun riscontro'"],
+    ["Esercizio: accento", "DZ.go({mode:'esercizio',qkind:'accento'});setView('jisho')", 1500, "document.querySelectorAll('.opt .dz-tono').length>=2?'':'nessuna curva'"],
+    ["文化: letture", "BK.go('letture');setView('bunka')", 3000, "document.querySelectorAll('.dz-row').length>10?'':'nessuna lettura'"],
+    ["文化: un testo", "document.querySelector('.dz-row').click()", 3000, "(document.getElementById('bk_text')||{innerText:''}).innerText.length>50?'':'testo vuoto'"],
+    ["文化: stagioni", "BK.go('stagioni');setView('bunka')", 2500, "document.querySelector('.bk-now')?'':'niente stagione'"],
+    ["文化: canzoni", "BK.go('canzoni');setView('bunka')", 3000, "document.querySelectorAll('.dz-row').length>10?'':'nessuna canzone'"],
+    ["文化: dialetti", "BK.go('dialetti');setView('bunka')", 2500, "document.querySelectorAll('.dz-row').length>10?'':'nessuna registrazione'"],
+    ["文化: temi", "BK.go('temi');setView('bunka')", 2000, "document.querySelectorAll('.bk-tema').length>10?'':'nessun tema'"],
+    ["Prefetture: schede", "0", 100, "Object.keys(GEO).filter(c=>PREFX(c)).length===47?'':'schede: '+Object.keys(GEO).filter(c=>PREFX(c)).length"],
+    ["Profilo: Plancia", "TU.go('plancia')", 2500, "document.querySelectorAll('.pl-tile').length>=12?'':'caselle: '+document.querySelectorAll('.pl-tile').length"],
+    ["Profilo: Chi sei", "TU.go('profilo')", 600, "document.getElementById('t_name')?'':'nessun modulo'"],
+    ["Profilo: Ritratto", "TU.go('ritratto')", 800, "document.querySelector('.big3')?'':'nessun ritratto'"],
+    ["Profilo: Scrittoio", "TU.go('scrittoio')", 6000, "(document.getElementById('sc_m')||/hanno la glossa/.test(document.querySelector('#app').innerText))?'':'nessun campo'"],
+    ["Profilo: Dati", "TU.go('dati')", 600, "document.getElementById('io_exp')?'':'nessun pulsante'"],
+    ["Guida: 15 passi", "TOUR.start()", 800, "/di 15/.test(document.getElementById('tourStep').innerText)?'':document.getElementById('tourStep').innerText"],
+  ];
+  for (const [nome, azione, attesa, verifica] of passi) {
+    let esito = "";
+    try {
+      await page.evaluate(azione);
+      await sleep(attesa);
+      esito = await page.evaluate(verifica);
+    } catch (e) { esito = "eccezione: " + String(e.message || e).split("\n")[0]; }
+    out.passi.push([nome, esito]);
+  }
+  await page.evaluate("(()=>{ const t=document.getElementById('tour'); if(t) t.classList.remove('on'); })()");
+
+  /* accessibilità (axe-core, regole WCAG 2 A e AA) sulle schermate principali, in chiaro e in scuro */
+  await page.addScriptTag({path: "__AXE__"});
+  const viste = [
+    ["Leggere", "setView('leggere')"],
+    ["辞書 con scheda", "DZ.go({mode:'consulta'});setView('jisho');setTimeout(()=>document.querySelectorAll('.dz-row')[2].click(),1500)"],
+    ["文化 letture", "BK.go('letture');setView('bunka')"],
+    ["文化 stagioni", "BK.go('stagioni');setView('bunka')"],
+    ["Plancia", "TU.go('plancia')"],
+    ["Scrittoio", "TU.go('scrittoio')"],
+  ];
+  for (const tema of ["light", "dark"]) {
+    await page.evaluate(t => { document.documentElement.dataset.theme = t; }, tema);
+    for (const [nome, azione] of viste) {
+      try {
+        await page.evaluate(azione);
+        await sleep(3000);
+        const r = await page.evaluate(async () => {
+          const res = await axe.run(document, {runOnly: {type: "tag", values: ["wcag2a", "wcag2aa"]}});
+          return res.violations.map(v => ({id: v.id, impatto: v.impact, n: v.nodes.length, aiuto: v.help,
+            esempi: v.nodes.slice(0, 3).map(n => n.target.join(" ") + (n.any[0] && n.any[0].message ? " — " + n.any[0].message : ""))}));
+        });
+        out.a11y.push({vista: nome, tema, violazioni: r});
+      } catch (e) { out.a11y.push({vista: nome, tema, errore: String(e.message || e)}); }
+    }
+  }
+  return JSON.stringify(out);
+}

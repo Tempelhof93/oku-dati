@@ -7,6 +7,7 @@ Passi:
   0. glosse.py     → le glosse dello Scrittoio (dal Gist) in glosse/it.json; build.py ed estensione.py le usano
   1. app_dati.py    → app/dati/, app/audio/, LICENZE.md
   2. app_integra.py → app/index.html (sito) e work/artifact/index.html (versione per claude.ai)
+  2b. prova_app.py → tutte le sezioni in un browser automatico: se qualcosa non va, si ferma (--senza-prove per saltarla)
   3. git commit + push di app/ (repository «oku», pubblicato su GitHub Pages)
   4. git commit + push della pipeline (repository «oku-dati»)
 L'artifact di claude.ai non si aggiorna da qui: lo ripubblica Claude da work/artifact/index.html.
@@ -51,6 +52,11 @@ def main():
         print(f"### {s}")
         args = ["5", "4", "3", "2", "1"] if s == "build.py" else []
         subprocess.run([sys.executable, "-I", "-X", "utf8", str(S / s), *args], cwd=ROOT, check=True)
+    if "--senza-prove" not in sys.argv:   # se l'app è rotta, non va online
+        print("### prova_app.py")
+        r = subprocess.run([sys.executable, "-I", "-X", "utf8", str(S / "prova_app.py"), "--solo-passi"], cwd=ROOT)
+        if r.returncode:
+            sys.exit("Prova non superata: niente pubblicazione. Dettagli in work/test/rapporto.md")
     print("### GitHub")
     push(ROOT / "app", msg)
     if "--solo-app" not in sys.argv:

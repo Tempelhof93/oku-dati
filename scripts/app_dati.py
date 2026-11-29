@@ -81,8 +81,15 @@ def main():
         elif k in orig_en:   # seconda fonte, in inglese: Wikizionario inglese (jigen_en.py)
             rec["oe"] = orig_en[k]["testo"][:600]
         K[k] = rec
-    w(OUT / "kanji.js", "/* Oku — kanji di tutti i livelli (scripts/app_dati.py). Fonti: KANJIDIC2, KRADFILE, Wikizionario "
-                        "(字源). CC BY-SA 4.0 */\nwindow.OKU_KANJI=" + js(K) + ";\n")
+    # all'apertura serve solo ciò che entra in KJ/COMP (livello, glossa, componenti); letture, tratti e origine
+    # si caricano con il dizionario o lo Scrittoio (kanji-det.js), e si fondono negli stessi oggetti
+    BASE = ("lv", "it", "en", "c", "st")
+    core = {k: {f: v for f, v in r.items() if f in BASE} for k, r in K.items()}
+    det = {k: {f: v for f, v in r.items() if f not in BASE} for k, r in K.items()}
+    w(OUT / "kanji.js", "/* Oku — kanji di tutti i livelli, parte essenziale (scripts/app_dati.py). Fonti: KANJIDIC2, "
+                        "KRADFILE. CC BY-SA 4.0 */\nwindow.OKU_KANJI=" + js(core) + ";\n")
+    w(OUT / "kanji-det.js", "/* Oku — kanji: letture, tratti, origine (KANJIDIC2, Wikizionario 字源). CC BY-SA 4.0 */\n"
+      "(function(D){ var K=window.OKU_KANJI||{}; for(var k in D){ if(K[k]) Object.assign(K[k],D[k]); } })(" + js(det) + ");\n")
 
     # ---------------------------------------------------------------- parole
     furi = {}
