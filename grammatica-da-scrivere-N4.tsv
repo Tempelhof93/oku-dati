@@ -1,0 +1,90 @@
+id	schema	chiavi	esempio_ja	esempio_it	esempio_en	frasi_trovate	spiegazione_it
+ageru-give-outward	Giver が Receiver に Object を あげる	あげる	あなたにしてあげる事は、これだけです。	Questo è tutto quello che posso fare per te.	This is all I can do for you.	244	
+ato-de-after-doing	V-た form / noun + の + 後で	後で	７時のニュースの後で私はそれを見た。	L'ho visto dopo il notiziario delle sette.	I saw it after the seven o'clock news.	242	
+ba-ai-in-case	V plain / i-adj / na-adj な / noun の + 場合(は)	場合	その場合は君が正しい。	In questo caso hai ragione.	In that case, you are right.	284	
+ba-conditional	Verb → ば form					0	
+ba-ii-should	Verb ば-form + いい	いい	いい？	Va bene?	Are you good?	5290	
+causative-form	Verb → causative form					0	
+dakara-so	だから (sentence-initial)	だから	だから何？	E allora?	So what?	801	
+darou-deshou-conjecture	Plain form + だろう / でしょう	だろう / でしょう	来年は会えるでしょう。	Penso che l'anno prossimo ci incontreremo.	I will be able to see you next year.	5214	
+demo-noun-even	Noun + でも	でも	この本読んでもいいよ。	Dovresti leggere questo libro.	You can read this book.	3027	
+ga-dekiru	Noun + が + できる	できる	電話はどこでできる？	Dove si può telefonare?	Where can one make a phone call?	1673	
+ga-kedo-although	Clause + が / けど / けれども	けど / けれども	悪いけどほかに用事があるの。	Mi spiace ma ho un altro impegno.	I'm sorry, I have another engagement.	1888	
+ga-kikoeru-mieru	Noun + が + 聞こえる / 見える	聞こえる / 見える	何か見える？	Vedi qualcosa?	Can you see anything?	598	
+ga-suki-kirai	Noun + が + 好き / 嫌い	好き / 嫌い	雨は好き？	Ti piace la pioggia?	Do you like rain?	4447	
+ga-wakaru	Noun + が + わかる	わかる	今にわかる。		You'll see.	234	
+garu-third-person-emotion	i-adj stem / 〜たい stem + がる	たい / がる	外へ出たい。	Ho voglia di andare fuori.	I feel like going out.	5565	
+goran-ni-naru-honorific	ご覧になる (honorific of 見る)	ご覧になる	今イタリアにいらっしゃるのですから、ナポリはご覧になるべきですよ。		Now that you are in Italy, you must see Naples.	1	
+hajimeru-auxiliary	Verb stem + 始める	始める	新たに始める。		I will begin anew.	84	
+hazu-datta-was-supposed	V plain / i-adj / noun の / na-adj な + はずだった	はずだった	トムは2時30分に私と会うはずだった。		Tom was supposed to meet me at 2:30.	16	
+hazu-expected	Plain form + はず	はず	４０近いはずだ。		He must be nearly forty.	742	
+humble-o-suru	お + V ます-stem + する (or ご + Sino-Japanese noun + する)	ます / する	毎年行きます。	Vado tutti gli anni.	I go every year.	28229	
+irassharu-honorific	いらっしゃる (honorific of 行く / 来る / いる)	いらっしゃる	お子さんはいらっしゃるの？		Do you have any kids?	34	
+itadaku-humble-verb	いただく (humble of もらう / 食べる / 飲む)	いただく	お待ちいただくことになりますが。		You'll have to wait.	25	
+jidoushi-tadoushi	Transitive verb (他動詞) vs intransitive verb (自動詞) pairs					0	
+kamoshirenai-might	Plain form + かもしれない	かもしれない	雨になるかもしれないな。	Potrebbe piovere.	It may rain.	630	
+kata-way-of-doing	Verb ます-stem + 方	ます	毎年行きます。	Vado tutti gli anni.	I go every year.	17722	
+kedomo-formal-but	けれども (mid-sentence or sentence-initial)	けれども	日本語を少し話せるけれども、英語で話すほうがよいと思う。	Anche se parlo un po' giapponese, penso sia meglio parlare in inglese.	Even though I know a little Japanese, I think we'd better speak in English.	109	
+koto-ga-dekiru	V plain non-past + ことができる	ことができる	私は走ることができる。	Sono capace di correre.	I'm able to run.	384	
+koto-ni-naru-be-decided	V plain non-past / V ない + ことになる	ない / ことになる	知らない。	Non so.	I don't know.	29824	
+koto-ni-suru-decide	V plain non-past / V ない + ことにする	ない / ことにする	知らない。	Non so.	I don't know.	29678	
+kudasaru-honorific-verb	くださる (honorific of くれる)	くださる	そういってくださるとはご親切に。		It is kind of you to say so.	34	
+kureru-give-toward	Giver が (Receiver に) Object を くれる	くれる	写真見せてくれる？	Mi faresti vedere la foto.	Can you show me that picture?	803	
+mae-ni-before-doing	V plain non-past / noun + の + 前に	前に	ビルの前に車があります。	Davanti al palazzo c'è un'auto.	There is a car in front of the building.	1602	
+mairu-humble	参る (humble of 行く / 来る)	参る	君には参るよ。		You got me!	5	
+morau-receive	Receiver が Giver に / から Object を もらう	から / もらう	だから何？	E allora?	So what?	10268	
+mousu-humble	申す (humble of 言う)	申す				0	
+n-desu-explanation	Plain form + んです / のです	んです / のです	弟のです。	È il mio fratello minore.	It's my brother's.	4859	
+nakereba-naranai	Verb-ない stem + なければならない	ない / なければならない	知らない。	Non so.	I don't know.	29670	
+nakute-mo-ii	Verb-なく + てもいい	なく / てもいい	急がなくちゃ。	Devi sbrigarti.	You need to hurry.	4093	
+nara-conditional	X + なら	なら	さようなら、さよこ！	Arrivederci Sayoko!	Bye, Sayoko!	4417	
+nasai-command	Verb ます-stem + なさい	ます / なさい	立ちなさい。	In piedi!	Stand up!	20737	
+nasaru-honorific	なさる (honorific of する)	なさる	何をなさるつもりですか。		What are you driving at?	9	
+ni-naru-become	X + になる	になる	雨になるかもしれないな。	Potrebbe piovere.	It may rain.	1861	
+ni-suru-decide	X + にする	にする	すべてを台無しにする。	Porta tutto alla rovina.	Bring everything to ruin.	538	
+nikui-hard	Verb stem + にくい	にくい	話しにくい。		It's hard to speak.	114	
+node-cause	Plain form + ので	ので	弟のです。	È il mio fratello minore.	It's my brother's.	6004	
+noun-modifying-clause	Plain-form clause + Noun					0	
+o-v-kudasai-polite-honor	お + V ます-stem + ください (or ご + Sino-Japanese noun + ください)	ます / ください	毎年行きます。	Vado tutti gli anni.	I go every year.	20881	
+ossharu-honorific	おっしゃる (honorific of 言う)	おっしゃる	私はあなたのおっしゃることが分かりません。	Non capisco cosa stai dicendo.	I don't understand what you are saying.	39	
+owaru-finish	Verb stem + 終わる	終わる	いつ終わるの？		When does it end?	130	
+passive-form	Verb → passive form					0	
+potential-form	Verb → potential form					0	
+shi-reason-listing	Plain form + し (+ plain form + し + ...)					0	
+shika-nai	Noun (or V plain) + しか + negative predicate	しか	今しかない。	Adesso o mai più.	It's now or never.	2085	
+shikashi-but	しかし (sentence-initial)	しかし	しかし、今住んでいるのは東京です。	Ma ora vivo a Tokyo.	But now I live in Tokyo.	315	
+sonkeigo-reru-rareru	Verb → passive form (honorific usage)					0	
+sorede-and-then	それで (sentence-initial)	それで	それでも、おまえは人間だ。	Nonostante ciò sei un essere umano.	Even so, you are a human.	285	
+soredemo-even-so	それでも (sentence-initial)	それでも	それでも、おまえは人間だ。	Nonostante ciò sei un essere umano.	Even so, you are a human.	81	
+sorekara-after	それから (sentence-initial)	それから	それから家に急いだ。		Then she hurried home.	86	
+sou-da-appearance	Verb-stem / い-adj stem / な-adj root + そう(だ/です)	そう	そうです。	È così.	That's right.	3231	
+sou-da-hearsay	Plain form + そう(だ/です)	そう	そうです。	È così.	That's right.	3231	
+sou-iu-kou-iu	こういう / そういう / ああいう / どういう + noun	こういう / そういう / ああいう / どういう	それどういう意味？	Che significa ciò?	What does it mean?	513	
+sugiru-too-much	Verb stem / adj stem + すぎる	すぎる	大きすぎると思います。	Penso che sia troppo grande.	I think that it's too big.	528	
+ta-koto-ga-aru	Verb-た + ことがある	ことがある	ハワイへ行ったことがある人はいますか？	Chi è stato allo Hawaii?	Has anybody here been to Hawaii?	440	
+tai-to-omou-want-to-think	Verb stem + たいと思う	たいと思う	来年、カナダに行きたいと思う。	Spero di andare in Canada l'anno prossimo.	I hope to go to Canada next year.	55	
+tara-conditional	Verb-た + ら					0	
+tari-tari-suru	Verb-た + り + Verb-た + り + する	する	私は運動する。	Io faccio ginnastica.	I work out.	11013	
+te-ageru-favor-given	V-て form + あげる	てあげる / であげる	あなたにしてあげる事は、これだけです。	Questo è tutto quello che posso fare per te.	This is all I can do for you.	162	
+te-hoshii-want-someone	V-て form + ほしい	てほしい / でほしい	私は昼食がピザだったから、夕食はピザ以外にしてほしい。	Ho mangiato della pizza per pranzo, quindi non voglio della pizza per cena.	I had pizza for lunch, so make dinner something other than pizza.	186	
+te-itadaku-polite-favor-received	V-て form + いただく	ていただく / でいただく	会っていただく時間はおありでしょうか。		I wonder if you could find some time to see me.	17	
+te-kara-after-doing	Verb-て form + から	てから / でから	食事してからテレビを見ました。	Dopo mangiato ho visto la televisione.	I watched television after having my meal.	456	
+te-kureru-favor-received	V-て form + くれる	てくれる / でくれる	写真見せてくれる？	Mi faresti vedere la foto.	Can you show me that picture?	770	
+te-mo-ii-permission	Verb-て + もいい / もいいです	もいい / もいいです	話してもいいですか。	Possiamo parlare?	May I speak to you?	882	
+te-morau-request-favor	V-て form + もらう	てもらう / でもらう	じゃあ、言わせてもらうけど。		Let me tell you something.	125	
+te-wa-ikenai-prohibition	Verb-て + はいけない / はいけません	はいけない / はいけません	手を出してはいけません。	Non mettete fuori le mani.	Don't put out your hand.	798	
+to-conditional	Verb (dictionary form) + と					0	
+to-iu	Quoted phrase + と言う	と言う	この語は何と言う意味か。	Quesrta parola che cosa significa?	What does this word mean?	295	
+to-omou	Plain form + と思う	と思う	悪い考えだと思う人もいます。	C'è chi pensa che sia una brutta idea.	Some think it is a bad idea.	1540	
+toka-listing	X とか Y (とか)	とか	何とか入れた。	Sono riuscito a entrare.	I managed to get in.	583	
+tsumori-datta-had-intended	V plain non-past + つもりだった	つもりだった	私はその映画を今までに見るつもりだったが、出来なかった。	Avevo intenzione di vedere quel film, ma fino ad ora non ci sono riuscito.	I intended to have seen the film by now, but I couldn't manage it.	82	
+tsumori-intention	Verb (dictionary form) + つもり	つもり	明日は何をするつもりですか。	Che cosa pensi di fare domani?	What are you going to do tomorrow?	1214	
+tte-quotation	Plain form / phrase + って	って	待ってました！	Me l'aspettavo!	I've been waiting for this!	31131	
+v-temo-even-if	V-て form + も	ても / でも	話してもいいですか。	Possiamo parlare?	May I speak to you?	9542	
+volitional-form	Verb → volitional form					0	
+yaru-casual-giving	Giver が Receiver に Object を やる	やる	どうやってやるのか教えて。	Insegnami come fare.	Show me how.	576	
+yasui-easy	Verb stem + やすい	やすい	この本は読みやすい。	Questo libro è facile da leggere.	It is easy to read this book.	310	
+you-ka-to-omou	Verb volitional + かと思う	かと思う	それはどうかと思うけどな。		I have my doubts about that.	45	
+you-ni-suru	Verb plain non-past + ようにする / ようにしている	ようにする / ようにしている	毎日運動するようにする。		Exercise every day.	59	
+you-to-omou-volitional-intent	Verb volitional form + と思う	と思う	悪い考えだと思う人もいます。	C'è chi pensa che sia una brutta idea.	Some think it is a bad idea.	1540	
+zutsu-each-per	Number + counter + ずつ	ずつ	私はそれぞれの少年に三つずつ質問した。	Ho fatto a ogni ragazzo tre domande.	I asked each boy three questions.	124	

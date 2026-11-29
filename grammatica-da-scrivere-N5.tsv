@@ -1,0 +1,78 @@
+id	schema	chiavi	esempio_ja	esempio_it	esempio_en	frasi_trovate	spiegazione_it
+arimasu-existence-inanimate	Place に Noun が あります	あります	ワインはありますか。	C'è del vino?	Do you have some wine?	2313	
+counter-en-money	Number + 円					0	
+counter-fun-minute	Number + 分					0	
+counter-hon-long	Number + 本					0	
+counter-ji-oclock	Number + 時					0	
+counter-mai-flat	Number + 枚					0	
+counter-people-nin	Number + 人 (にん)					0	
+counter-sai-age	Number + 歳 / 才					0	
+counter-tsu	Number + つ					0	
+da-plain-copula	Noun + だ					0	
+dake-only-basic	Noun (or number + counter) + だけ	だけ	それだけです。	Tutto qui.	That's all.	3447	
+deshita-past-polite-copula	Noun + でした	でした	あなたの父は誰でしたっけ？	Mi ripeti chi è tuo padre?	Could you please tell me again who your father is?	1469	
+desu-polite-copula	Noun + です	です	そうです。	È così.	That's right.	20560	
+dewa-arimasen-negative-polite-copula	Noun + ではありません	ではありません	イタリア語はフィレンツェで学びました、ペルージャではありません。	L'italiano l'ho studiato a Firenze, non a Perugia.	I studied Italian in Firenze, not in Peruja.	326	
+ga-hoshii-wanting-thing	Noun + が + ほしい(です)	ほしい	飴がほしい。	Voglio una caramella.	I want a piece of candy.	302	
+hou-ga-comparative	A のほうが B より + adjective	のほうが / より	日本はカナダより小さい。	Il Giappone è più piccolo del Canada.	Japan is smaller than Canada.	2872	
+i-adj-adverbial-ku	i-adjective stem + く (+ verb)					0	
+i-adj-desu-politeness	i-adjective + です	です	そうです。	È così.	That's right.	20560	
+i-adj-te-joining-kute	i-adjective stem + くて	くて	トムはそのリンゴがほしくてたまらない。	Tom muore dalla voglia di quella mela.	Tom is eager for the apple.	1790	
+i-adjective-negative	い-adjective stem + くない / くありません	くない / くありません	気分がよくないんだ。	Non mi sento bene.	I don't feel well.	1553	
+i-adjective-nonpast	い-adjective + (です)					0	
+i-adjective-past	い-adjective stem + かった(です)	かった	分かった！	Ho capito!	Got it!	10407	
+ichiban-superlative	一番 + adjective	一番	時間は一番大切だ。	Il tempo è la cosa più preziosa.	Time is the most precious thing.	975	
+ikura-how-much	いくら	いくら	いくらですか？	Quanto costa?	How much is it?	518	
+ikutsu-how-many	いくつ (+ optional counter-specific form)	いくつ	おいくつですか？	Quanti anni hai?	How old are you?	381	
+imasu-existence-animate	Place に Animate が います	います	うちにいます。	Sono a casa.	I am at home.	6362	
+issho-ni-together	Noun + と + 一緒に	一緒に	一緒に来るの？	Vieni con me?	Are you coming with me?	923	
+jikan-time-duration	Number + 時間	時間	時間どおりです。	Sei puntuale.	You're just on time.	2548	
+kara-cause	Plain or polite form + から	から	だから何？	E allora?	So what?	10127	
+koko-soko-asoko-doko	ここ / そこ / あそこ / どこ	ここ / そこ / あそこ / どこ	どこ？	Dove?	Where?	6381	
+kono-sono-ano-dono-attributive	この / その / あの / どの + Noun	この / その / あの / どの	この本は読みやすい。	Questo libro è facile da leggere.	It is easy to read this book.	30145	
+kore-sore-are-demonstratives	これ / それ / あれ / どれ	これ / それ / あれ / どれ	これ何？	Che cos'è questo?	What's this?	10547	
+location-nouns-ue-shita	Noun + の + 上/下/中/前/後ろ/横/隣/間 + (に/で/へ)	後ろ	後ろを見ろ。		Look back!	173	
+mada-not-yet	まだ + Verb-ていない / まだ + Verb-ている	まだ / ていない / ている	今出かけている。	Sto uscendo adesso.	I'm on my way out.	18768	
+mai-every-prefix	毎 + time noun					0	
+masen-polite-negative-verb	Verb stem + ません	ません	すみません。	Chiedo venia.	I'm sorry.	5774	
+masendeshita-polite-past-negative-verb	Verb stem + ませんでした	ませんでした	すみませんでした。		I'm sorry.	478	
+masenka-invitation	Verb stem + ませんか	ませんか	電気をつけていただけませんか。	Saresti così gentile da accendere la luce?	Would you be so kind as to turn the light on?	1169	
+mashita-polite-past-verb	Verb stem + ました	ました	分かりました。	Ho capito.	I understood.	7039	
+mashou-ka-invitation	Verb stem + ましょうか	ましょうか	行きましょうか。		Shall we go?	208	
+mashou-volitional	Verb stem + ましょう	ましょう	行きましょう。	Andiamo!	Let's go!	1090	
+masu-polite-verb	Verb stem + ます	ます	毎年行きます。	Vado tutti gli anni.	I go every year.	17722	
+mo-mo-both	Noun + も + Noun + も					0	
+mou-ta-already	もう + Verb-た / ました	もう / ました	もういい。	Basta!	I'm through.	10233	
+na-adj-adverbial-ni	na-adjective root + に (+ verb)					0	
+na-adj-te-joining-de	na-adjective / noun + で					0	
+na-adjective-attributive	な-adjective + な + Noun					0	
+na-adjective-negative	な-adjective + ではありません / じゃない	ではありません / じゃない	ここにいるべきじゃない。	Non appartengo.	I don't belong here.	1797	
+na-adjective-nonpast	な-adjective + です / だ	です	そうです。	È così.	That's right.	20560	
+na-adjective-past	な-adjective + でした / だった	でした / だった	何だったの？	Che cos'è stato?	What was the matter?	6278	
+nai-de-kudasai	Verb-ない + でください	ない / でください	見ないで。	Non guardare!	Don't look.	29765	
+nai-form	Verb-ない	ない	見ないで。	Non guardare!	Don't look.	29670	
+nanji-what-time	何時 (+ optional 〜分)	何時	何時ですか。	Che ore sono?	What time do you have?	492	
+nanyoubi-day-of-week	何曜日 / 曜日 system	何曜日 / 曜日	土曜日だよ。	È sabato.	It is Saturday.	920	
+particle-de-means	X + で					0	
+particle-e-direction	X + へ					0	
+particle-ga-subject	X + が					0	
+particle-ka-question	Sentence + か					0	
+particle-kara-from	X + から	から	だから何？	E allora?	So what?	10127	
+particle-made-until	X + まで	まで	どちらさまですか？	Posso chiedere chi è lei?	May I ask who you are?	3653	
+particle-mo-also	X + も					0	
+particle-ne-seeking-agreement	Sentence + ね					0	
+particle-ni-target	X + に					0	
+particle-no-possession	X + の + Y					0	
+particle-o-object	X + を					0	
+particle-to-and-with	X と Y					0	
+particle-wa-topic	X + は					0	
+particle-ya-non-exhaustive	X や Y (など)					0	
+particle-yo-emphasis	Sentence + よ					0	
+question-words-basic	何 / 誰 / どこ / いつ / どう / どうして	どこ / いつ / どう / どうして	どこ？	Dove?	Where?	10374	
+ta-form	Verb-た					0	
+tai-desire	Verb stem + たい	たい	外へ出たい。	Ho voglia di andare fuori.	I feel like going out.	5267	
+te-form-basic	Verb-て					0	
+te-imasu-progressive	Verb-て + います	います	うちにいます。	Sono a casa.	I am at home.	6362	
+te-kudasai-request	Verb-て + ください	ください	お水をください。	Posso avere un po' d'acqua, per favore?	Can I have some water, please?	3246	
+to-exhaustive-listing	Noun + と + Noun					0	
+toki-ni-when-basic	V plain / i-adj / na-adj な / noun の + とき(に)	とき	わたしは、ロンドンにいるときメアリーとジョンにあった。	Ho conosciuto Tom e Mary quando ero a Londra.	I met Mary and John when in London.	1639	

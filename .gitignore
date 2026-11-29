@@ -1,0 +1,7 @@
+sources/
+work/
+data/
+app/
+.playwright-cli/
+__pycache__/
+*.pyc
