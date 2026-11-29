@@ -437,11 +437,6 @@ PATCHES = [
     ("const MOD={leggere:VO,himo:HM,esercizi:EX,lessico:LX,legami:EN,tu:TU,mame:MM,ascolto:OT};",
      "const MOD={leggere:VO,himo:HM,esercizi:EX,lessico:LX,legami:EN,tu:TU,mame:MM,ascolto:OT,jisho:DZ,bunka:BK};\n"
      "try{ SYNC.start(); }catch(e){}\ntry{ SC.applyKJ(); }catch(e){}"),
-    # la guida iniziale conta le sezioni
-    ('{sel:".tabs",t:"Sette sezioni",\n     x:"Leggere sono gli otto volumi sui kanji; Esercizi il ripasso; Lessico le parole per nuclei; "+',
-     '{sel:".tabs",t:"Nove sezioni",\n     x:"Leggere sono gli otto volumi sui kanji; Esercizi il ripasso; Lessico le parole per nuclei; "+\n'
-     '       "辞書 il dizionario di tutti i livelli, con grammatica ed esercizi di lettura e accento; "+\n'
-     '       "文化 le stagioni, le canzoni e i temi della cultura giapponese; "+'),
     # copyright: nel sorgente, nei metadati e in fondo alla pagina
     ('<!DOCTYPE html>\n<html lang="it">\n',
      '<!DOCTYPE html>\n<!--\n  Oku — studio del giapponese dall\'N5 all\'N1.\n'
@@ -496,6 +491,13 @@ def main():
         if n != 1:
             sys.exit(f"ancora trovata {n} volte (attesa 1): {old[:70]!r}")
         t = t.replace(old, new)
+    # la guida: si sostituisce l'intero elenco dei passi (scripts/app_guida.js)
+    a, b = "  const STEPS=[\n", "\n  ];\n  function place(){"
+    if t.count(a) != 1 or t.count(b) != 1:
+        sys.exit("ancora della guida non trovata")
+    i, j = t.index(a), t.index(b)
+    guida = (Path(__file__).parent / "app_guida.js").read_text(encoding="utf-8").rstrip("\n")
+    t = t[:i] + guida + t[j + len("\n  ];"):]
     # versione per l'artifact di claude.ai: font da Google (l'unica fonte di fogli di stile consentita lì)
     art = ROOT / "work" / "artifact"
     art.mkdir(parents=True, exist_ok=True)

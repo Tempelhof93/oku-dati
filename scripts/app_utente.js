@@ -130,7 +130,7 @@ const PL=(function(){
       bar("読み物",letti,OKU_CONTI.letture)+
       '<div class="outs"><button class="cbtn" data-tp="ritratto">Ritratto completo</button>'+
       '<button class="cbtn" data-tp="profilo">Chi sei</button><button class="cbtn" data-tp="scrittoio">Scrittoio</button>'+
-      '<button class="cbtn" data-tp="dati">Dati e dispositivi</button></div>';
+      '<button class="cbtn" data-tp="dati">Dati e dispositivi</button><button class="cbtn" id="pl_tour">Rivedi la guida</button></div>';
     if(OKU_SITO&&SYNC.on()) h+='<p class="pm">Sincronizzato con GitHub'+(SYNC.status()?" · "+esc(SYNC.status()):"")+'</p>';
     return h+'</section>';
   }
@@ -144,6 +144,7 @@ const PL=(function(){
       if(v==="bunka"&&sub){ try{ BK.go(sub); }catch(e){} }
       setView(v); });
     document.querySelectorAll("[data-tp]").forEach(b=>b.onclick=()=>{ TU.go(b.dataset.tp); });
+    if($("pl_tour")) $("pl_tour").onclick=()=>{ try{ TOUR.start(); }catch(e){} };
     /* le due caselle che hanno bisogno di dati non ancora caricati si riempiono da sole */
     LOADJS("calendario").then(()=>{ const C=window.OKU_CAL, el=$("pl_sk"); if(!C||!el) return;
       const s=BK.oggi(); if(s) el.querySelector("b").textContent=s.k; el.querySelector("span").textContent=(s.r||"")+" · "+(s.st||""); }).catch(()=>{});
