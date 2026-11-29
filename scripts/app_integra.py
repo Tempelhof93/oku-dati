@@ -135,7 +135,8 @@ const DZ=(function(){
         return '<div class="dz-kj"><b class="jp">'+c+'</b><span><small>N'+o.lv+(o.st?" stimato":"")+
           (o.on?" · "+esc(o.on):"")+(o.kun?" · "+esc(o.kun):"")+'</small><br>'+esc(gl)+
           (o.o?'<br><small class="dz-o">字源'+(o.ot?" "+esc(o.ot):"")+": "+esc(o.o.split("\n")[0].slice(0,150))+'</small>':"")+
-          '</span></div>'; }).join("")+'</div>':"")+
+          '</span><span class="dz-strk"><button class="cbtn" data-tr="'+c+'" data-f="'+(o.st?"estensione":"n"+o.lv)+
+          '" title="Ordine dei tratti">筆順</button><span></span></span></div>'; }).join("")+'</div>':"")+
       (ex.length?'<div class="dz-ex">'+ex.map(e=>'<p><span class="dz-ja">'+esc(e[0])+'</span>'+
         (e[1]?'<br><span class="dz-tr">'+(e[2]==="en"?enTag:"")+esc(e[1])+'</span>':"")+
         '<br><small>'+fonte(e)+'</small></p>').join("")+'</div>':"")+
@@ -283,6 +284,14 @@ const DZ=(function(){
     app.innerHTML=h;
     app.querySelectorAll(".dz-row").forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; open=open===i?null:i; draw(); });
     app.querySelectorAll("[data-play]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); if(open!=null) play(items[open].w); });
+    /* 筆順: i tratti di KanjiVG disegnati uno dopo l'altro, sopra il carattere in trasparenza */
+    app.querySelectorAll("[data-tr]").forEach(b=>b.onclick=e=>{ e.stopPropagation();
+      const c=b.dataset.tr, box=b.nextElementSibling;
+      LOADJS("tratti-"+b.dataset.f).then(()=>{ const P=(window.OKU_TRATTI||{})[c];
+        box.innerHTML=P?'<svg class="dz-sv" viewBox="0 0 109 109" role="img" aria-label="Ordine dei tratti di '+esc(c)+'">'+
+          P.map(d=>'<path class="gh" d="'+esc(d)+'"/>').join("")+
+          P.map((d,i)=>'<path d="'+esc(d)+'" style="animation-delay:'+(i*.55).toFixed(2)+'s"/>').join("")+'</svg>'
+          :'<small class="dz-s">tratti non disponibili</small>'; }).catch(()=>{}); });
     const m=$("dz_more"); if(m) m.onclick=()=>{ shown+=120; draw(); };
     const a=$("dz_all"); if(a) a.onclick=()=>{ a.disabled=true;
       Promise.all(groups().map(([g])=>load(g).catch(()=>null))).then(draw); };
@@ -326,6 +335,14 @@ CSS = r"""
 .dz-kj b{font-size:1.7rem;font-weight:500;color:var(--ink);line-height:1.1;flex:0 0 auto}
 .dz-kj small{color:var(--ink-3)}
 .dz-o{display:inline-block;margin-top:.15rem}
+.dz-kj>span:nth-child(2){flex:1;min-width:0}
+.dz-strk{display:flex;flex-direction:column;align-items:flex-end;gap:.3rem;flex:0 0 auto}
+.dz-sv{width:96px;height:96px;background:var(--glass);border:1px solid var(--line-2);border-radius:10px}
+.dz-sv path{fill:none;stroke:var(--ink);stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:300;stroke-dashoffset:300;animation:dztr .5s ease forwards}
+.dz-sv path.gh{stroke:var(--ink-3);opacity:.18;stroke-dashoffset:0;animation:none}
+@keyframes dztr{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.dz-sv path{animation:none;stroke-dashoffset:0}}
 .dz-ex p{margin:.7rem 0 0;font-size:.9rem;border-left:2px solid var(--ai-soft);padding-left:.7rem;color:var(--ink-2)}
 .dz-ja{font-family:var(--mincho);font-size:1.04rem;color:var(--ink)}
 .dz-ex small{font-size:.72rem;color:var(--ink-3)}

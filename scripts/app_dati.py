@@ -188,6 +188,13 @@ def main():
                 "cz": [x["titolo"] for x in c.get("canzoni", [])]}
         w(OUT / "prefetture.js", "/* Oku — prefetture: dati di base (Wikidata CC0, Wikipedia CC BY-SA 4.0) e voci dei temi che "
                                  "le nominano (scripts/app_dati.py) */\nwindow.OKU_PREF=" + js(PF) + ";\n")
+    # ---------------------------------------------------------------- ordine dei tratti (KanjiVG, CC BY-SA 3.0)
+    for name in ("n5", "n4", "n3", "n2", "n1", "estensione"):
+        p = D / "tratti" / f"{name}.json"
+        if p.exists():
+            T = {k: v["tratti"] for k, v in json.loads(p.read_text(encoding="utf-8")).items()}
+            w(OUT / f"tratti-{name}.js", "/* Oku — ordine dei tratti: KanjiVG © Ulrich Apel, CC BY-SA 3.0 */\n"
+              "Object.assign(window.OKU_TRATTI=window.OKU_TRATTI||{}," + js(T) + ");\n")
     # ---------------------------------------------------------------- grammatica, calendario, canzoni, temi
     def ex_rec(x):
         tr, lang, aut = None, None, x.get("autore") or ""
