@@ -50,6 +50,7 @@ def main() -> None:
     run(str(S / "aozora.py"))                # letture graduate (Aozora Bunko)
     run(str(S / "canzoni.py"))               # 唱歌, 童謡, 民謡 (Aozora + Wikisource)
     run(str(S / "calendario.py"))            # 二十四節気, 七十二候, 雑節
+    run(str(S / "kana.py"))                  # hiragana e katakana: origini, tratti (la voce: kana_voce.py nel venv TTS)
     run(str(S / "prefetture.py"))            # 47 prefetture collegate a temi, dialetti, canzoni
     run(str(S / "jigen.py"))                 # origine dei kanji (字源)
     run(str(S / "jigen_en.py"))              # …e dal Wikizionario inglese per quelli che mancano (lento, con cache)

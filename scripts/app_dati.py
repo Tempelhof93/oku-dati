@@ -273,6 +273,20 @@ def main():
                     for k in c["七十二候"]],
              "zas": [{"k": z["ja"], "r": z.get("kana"), "t": (z.get("testo_ja") or "")[:220]} for z in c["雑節"]]}
         w(OUT / "calendario.js", "/* Oku — calendario tradizionale (Wikipedia, CC BY-SA 4.0) */\nwindow.OKU_CAL=" + js(C) + ";\n")
+    # il kana del percorso: trascrizione, origine, tratti, voce (scripts/kana.py, scripts/kana_voce.py)
+    kp = D / "kana" / "kana.json"
+    if kp.exists():
+        kv = D / "audio" / "kana" / "indice.json"
+        voce = json.loads(kv.read_text(encoding="utf-8")) if kv.exists() else {}
+        K = [{k: v for k, v in x.items() if k not in ("oe",)} | ({"oe": x["oe"]} if x.get("oe") else {}) |
+             ({"a": voce[x["c"]]} if x["c"] in voce else {}) for x in json.loads(kp.read_text(encoding="utf-8"))["kana"]]
+        w(OUT / "kana.js", "/* Oku — kana: origini da en.wiktionary (Wiktextract), CC BY-SA 4.0; tratti KanjiVG, CC BY-SA 3.0; "
+          "voce Open JTalk (HTS Mei, CC BY 3.0) */\nwindow.OKU_KANA=" + js(K) + ";\n")
+        (APP / "audio" / "kana").mkdir(parents=True, exist_ok=True)
+        for f in set(voce.values()):
+            src = D / "audio" / "kana" / f
+            if src.exists() and not (APP / "audio" / "kana" / f).exists():
+                shutil.copy2(src, APP / "audio" / "kana" / f)
     czp = D / "canzoni" / "canzoni.json"
     if czp.exists():
         Z = [{"t": x["titolo"], "a": x["autore"], "ti": x["tipo"], "g": x["grafia"], "lv": x["lv_lettura"],

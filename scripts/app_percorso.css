@@ -1,0 +1,81 @@
+
+/* ===================== 道 — il percorso ===================== */
+.tab[data-v="michi"]{font-family:var(--mincho);font-size:.95rem}
+.mi h1 small{font-size:.55em;font-weight:500;color:var(--ink-3);margin-left:.3rem}
+.mi-oggi{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.6rem;margin:.4rem 0 1rem}
+.mi-card{display:flex;flex-direction:column;gap:.2rem;text-align:left;border:1px solid var(--line-2);background:var(--glass-2);
+  color:var(--ink);border-radius:14px;padding:.85rem 1rem;font:inherit;cursor:pointer;transition:border-color .2s,transform .18s}
+.mi-card:hover{border-color:var(--ai-soft);transform:translateY(-1px)}
+.mi-card small{font-size:.74rem;color:var(--ink-3)}
+.mi-card b{font-size:1.25rem;font-weight:600;line-height:1.3}
+.mi-card b.jp{font-family:var(--mincho);font-weight:500}
+.mi-card span{font-size:.85rem;color:var(--ink-2)}
+.mi-next{grid-column:1/-1;border-color:var(--ai-soft);background:color-mix(in srgb,var(--ai) 9%,var(--glass-2))}
+.mi-next b{font-size:1.4rem}
+.mi-salto{border:1px dashed var(--line);border-radius:14px;padding:.8rem 1rem;margin:0 0 1rem;display:flex;gap:1rem;
+  align-items:center;justify-content:space-between;flex-wrap:wrap}
+.mi-salto p{margin:0;flex:1 1 18rem;font-size:.92rem;color:var(--ink-2)}
+.mi-unita{display:grid;gap:.4rem}
+.mi-u{border:1px solid var(--line-2);border-radius:14px;background:var(--glass-2)}
+.mi-u summary{display:flex;align-items:center;gap:.8rem;padding:.65rem .9rem;cursor:pointer;list-style:none}
+.mi-u summary::-webkit-details-marker{display:none}
+.mi-un{font-size:1.5rem;width:2.2rem;text-align:center;color:var(--ai-txt);flex:0 0 auto}
+.mi-ut{display:flex;flex-direction:column;flex:1;min-width:0}
+.mi-ut b{font-weight:600}
+.mi-ut small{font-size:.78rem;color:var(--ink-3)}
+.mi-up{font-size:.8rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.mi-lez{list-style:none;margin:0;padding:0 .6rem .6rem 3.6rem;display:grid;gap:.1rem}
+.mi-lez button{display:flex;gap:.55rem;align-items:baseline;width:100%;text-align:left;border:none;background:none;color:var(--ink-2);
+  font:inherit;font-size:.9rem;padding:.35rem .4rem;border-radius:8px;cursor:pointer}
+.mi-lez button:hover{background:var(--glass);color:var(--ink)}
+.mi-lez button.mi-cur{color:var(--ink);font-weight:600}
+.mi-lez button.mi-ok{color:var(--ink-3)}
+.mi-lez small{color:var(--ink-3);font-weight:400}
+.mi-seg{width:1rem;flex:0 0 auto;color:var(--jade)}
+.mi-cur .mi-seg{color:var(--ai)}
+@media (max-width:30rem){.mi-lez{padding-left:.6rem}}
+/* lezione */
+.mi-bc{display:flex;align-items:center;gap:.4rem;font-size:.8rem;color:var(--ink-3);margin:0 0 .3rem}
+.mi-passi{display:flex;flex-wrap:wrap;gap:.3rem;list-style:none;padding:0;margin:.2rem 0 1rem;counter-reset:p}
+.mi-passi li{counter-increment:p;font-size:.78rem;color:var(--ink-3);border:1px solid var(--line-2);border-radius:999px;padding:.2rem .65rem}
+.mi-passi li::before{content:counter(p) " · "}
+.mi-passi li.mi-cur{color:var(--on-ai);background:var(--ai);border-color:transparent}
+.mi-passi li.mi-ok{color:var(--ink-2);border-color:var(--jade)}
+.mi-testo p{font-size:1rem;line-height:1.75;color:var(--ink);max-width:42rem}
+.mi-es{font-size:1.5rem;margin:.6rem 0 .1rem}
+.mi-es-t{font-size:.88rem;color:var(--ink-2)}
+.mi-poema{font-size:1.25rem;line-height:2;margin:.4rem 0 .8rem}
+.mi-fonte{font-size:.74rem;color:var(--ink-3);margin-top:1rem}
+.mi-kana{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.55rem}
+.mi-k{border:1px solid var(--line-2);background:var(--glass-2);border-radius:14px;padding:.7rem .8rem .6rem;display:flex;flex-direction:column;gap:.15rem}
+.mi-kc{font-size:2.8rem;line-height:1.15;border:none;background:none;color:var(--ink);padding:0;text-align:left;cursor:pointer;width:max-content}
+.mi-kc:hover{color:var(--ai-txt)}
+.mi-kr{margin:0;font-size:1rem;font-weight:600;color:var(--ink-2)}
+.mi-ko{margin:.2rem 0 0;font-size:1.05rem}
+.mi-ko small{font-size:.75rem;color:var(--ink-3)}
+.mi-oi{margin:0;font-size:.78rem;color:var(--ink-2);line-height:1.45}
+.mi-tr{align-self:flex-start;margin-top:.3rem;font-size:.78rem}
+.mi-sv .dz-sv{margin-top:.3rem}
+.mi-parole{display:grid;grid-template-columns:repeat(auto-fill,minmax(10rem,1fr));gap:.45rem}
+.mi-p{border:1px solid var(--line-2);border-radius:12px;background:var(--glass-2);padding:.55rem .75rem}
+.mi-p summary{font-size:1.3rem;cursor:pointer;list-style:none}
+.mi-p summary::-webkit-details-marker{display:none}
+.mi-p p{margin:.3rem 0 0;font-size:.85rem;color:var(--ink-2)}
+.mi-w{display:grid;grid-template-columns:minmax(3.4rem,auto) minmax(4.5rem,auto) 1fr auto;gap:.15rem .8rem;align-items:center;
+  border-top:1px solid var(--line-2);padding:.45rem .1rem}
+.mi-w:first-child{border-top:none}
+@media (max-width:30rem){.mi-w{grid-template-columns:auto 1fr auto}.mi-w .dz-m{grid-column:1/-1;grid-row:2}}
+.mi-g{border-left:2px solid var(--ai-soft);padding:.1rem 0 .1rem .8rem;margin:.6rem 0}
+.mi-gs{font-family:var(--mincho);font-size:1.15rem;margin:0 0 .3rem;color:var(--ink)}
+.mi-gex{margin:.4rem 0;font-size:1rem}
+.mi-gex small{color:var(--ink-2);font-size:.82rem}
+.mi-let{font-size:1.2rem}
+.mi-cont{font-size:.78rem;color:var(--ink-3);margin:0}
+.mi-q{margin:.4rem 0 .2rem;color:var(--ink-2)}
+.mi-big{font-size:3.4rem;line-height:1.2;margin:.1rem 0 .6rem}
+.mi-opts .opt .jp{font-size:1.4rem}
+.mi-esito{text-align:center;padding:1rem 0}
+.mi-pct{font-size:3rem;font-weight:600;margin:0;color:var(--ai-txt)}
+.mi-esito .bar{justify-content:center;gap:.6rem}
+.mi-bar{margin-top:1.2rem}
+.mi-next small{color:var(--ink-2)}

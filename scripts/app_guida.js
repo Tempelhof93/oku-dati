@@ -1,10 +1,16 @@
   const STEPS=[
-    {get sel(){ try{ return UIX.phone()?".botbar":".tabs"; }catch(e){ return ".tabs"; } },t:"Nove sezioni, e un profilo",
-     x:"Leggere: gli otto volumi sui kanji dell'N5. 紐解く: ogni kanji sciolto nei suoi pezzi. Esercizi: il ripasso. "+
+    {get sel(){ try{ return UIX.phone()?".botbar":".tabs"; }catch(e){ return ".tabs"; } },t:"Dieci sezioni, e un profilo",
+     x:"道: il percorso, passo per passo. Leggere: gli otto volumi sui kanji dell'N5. 紐解く: ogni kanji sciolto nei suoi pezzi. Esercizi: il ripasso. "+
        "Lessico: le parole per nuclei e la carta del Giappone. Ascolto: l'accento. 辞書: il dizionario di tutti i livelli. "+
        "文化: letture, stagioni, canzoni, dialetti, temi. 縁: la mappa dei legami. 豆知識: una curiosità al giorno. "+
-       "Sul telefono le sezioni stanno nella barra in basso: «Altro» apre le cinque che non ci stanno.",
-     go:()=>setView("leggere")},
+       "Sul telefono le sezioni stanno nella barra in basso: «Altro» apre quelle che non ci stanno.",
+     go:()=>setView("michi")},
+    {sel:"#app",t:"道 — da qui si parte",
+     x:"Se non sai da dove cominciare, il percorso decide per te. <b>Oggi</b> ti mostra i ripassi in scadenza e la lezione "+
+       "dopo: si comincia dal kana (hiragana e katakana, con la storia di ogni segno) e si prosegue con i kanji dell'N5, "+
+       "volume per volume. Ogni lezione ha pochi passi e una verifica; l'ordine è un consiglio, non un obbligo. "+
+       "Se il kana lo sai già, una verifica di 40 domande ti fa partire dai kanji.",
+     go:()=>setView("michi")},
     {sel:"#app",t:"Comincia dalla Plancia",
      x:"Il cerchio con l'omino in alto a destra apre il tuo profilo, e la prima pagina è la <b>Plancia</b>. "+
        "Lì scegli fin dove studi, dall'N5 all'N1: la scelta vale per la mappa 縁, il dizionario, le letture e gli "+

@@ -28,6 +28,8 @@ STUDIO_JS = (Path(__file__).parent / "app_studio.js").read_text(encoding="utf-8"
 STUDIO_CSS = (Path(__file__).parent / "app_studio.css").read_text(encoding="utf-8")
 TOMO_JS = (Path(__file__).parent / "app_tomo.js").read_text(encoding="utf-8")
 TOMO_CSS = (Path(__file__).parent / "app_tomo.css").read_text(encoding="utf-8")
+PERCORSO_JS = (Path(__file__).parent / "app_percorso.js").read_text(encoding="utf-8")
+PERCORSO_CSS = (Path(__file__).parent / "app_percorso.css").read_text(encoding="utf-8")
 RITOCCHI_JS = (Path(__file__).parent / "app_ritocchi.js").read_text(encoding="utf-8")
 RITOCCHI_CSS = (Path(__file__).parent / "app_ritocchi.css").read_text(encoding="utf-8")
 
@@ -413,6 +415,11 @@ PATCHES = [
     ('{id:3,t:"N3",d:"da scrivere"}', '{id:3,t:"N3",d:"kanji (glossa inglese, italiana da scrivere) e parole nel 辞書"}'),
     ('{id:2,t:"N2",d:"da scrivere"}', '{id:2,t:"N2",d:"kanji (glossa inglese, italiana da scrivere) e parole nel 辞書"}'),
     ('{id:1,t:"N1",d:"da scrivere"}', '{id:1,t:"N1",d:"kanji (glossa inglese, italiana da scrivere) e parole nel 辞書"}'),
+    # il percorso: la prima scheda della barra
+    ('    <button class="tab" role="tab" aria-controls="app" data-v="leggere" aria-selected="true">Leggere</button>\n',
+     '    <button class="tab" role="tab" aria-controls="app" data-v="michi" aria-selected="false"\n'
+     '      title="道 michi — il percorso, passo per passo">道</button>\n'
+     '    <button class="tab" role="tab" aria-controls="app" data-v="leggere" aria-selected="true">Leggere</button>\n'),
     # 4. la scheda 辞書 accanto ad Ascolto
     ('data-v="ascolto" aria-selected="false">Ascolto</button>\n',
      'data-v="ascolto" aria-selected="false">Ascolto</button>\n'
@@ -421,7 +428,7 @@ PATCHES = [
      '    <button class="tab" role="tab" aria-controls="app" data-v="bunka" aria-selected="false"\n'
      '      title="文化 bunka — la cultura: stagioni, canzoni, temi">文化</button>\n'),
     ("/* ===================== router ===================== */",
-     UTENTE_JS.replace("__CONTI__", conti()) + SCRITTOIO_JS + CULTURA_JS + PREF_X + DZ + STUDIO_JS + TOMO_JS + RITOCCHI_JS +
+     UTENTE_JS.replace("__CONTI__", conti()) + SCRITTOIO_JS + CULTURA_JS + PREF_X + DZ + STUDIO_JS + TOMO_JS + PERCORSO_JS + RITOCCHI_JS +
      "/* ===================== router ===================== */"),
     # la pagina utente: la plancia (prima pagina) e «Dati e dispositivi» accanto alle pagine che c'erano
     ('  let page="profilo";\n', '  let page="plancia";\n'),
@@ -447,7 +454,7 @@ PATCHES = [
     ("    if(p.note) s+='<p class=\"pn pnote\">'+p.note+'</p>';\n",
      "    if(p.note) s+='<p class=\"pn pnote\">'+p.note+'</p>';\n    s+=PREFX(sel);\n"),
     ("const MOD={leggere:VO,himo:HM,esercizi:EX,lessico:LX,legami:EN,tu:TU,mame:MM,ascolto:OT};",
-     "const MOD={leggere:VO,himo:HM,esercizi:EX,lessico:LX,legami:EN,tu:TU,mame:MM,ascolto:OT,jisho:DZ,bunka:BK,tomo:TOMO.MODULO};\n"
+     "const MOD={leggere:VO,himo:HM,esercizi:EX,lessico:LX,legami:EN,tu:TU,mame:MM,ascolto:OT,jisho:DZ,bunka:BK,tomo:TOMO.MODULO,michi:MICHI};\n"
      "try{ SYNC.start(); }catch(e){}\ntry{ SC.applyKJ(); }catch(e){}"),
     # 縁: tre aree nuove per i kanji N3–N1 (prima finivano tutti fra «Componenti e radicali»), con i numerali
     # formali delle banconote; ogni area compare solo quando il livello di studio la raggiunge
@@ -485,7 +492,7 @@ PATCHES = [
      'diritti riservati · dati da fonti aperte: CC BY-SA 4.0 · <a href="COPYRIGHT.md">copyright</a> · '
      '<a href="LICENZE.md">fonti e licenze</a> · <a href="PRIVACY.md">privacy</a></p>'),
     # 5. stile (prima della chiusura del foglio di stile principale)
-    ("\n</style>\n</head>", "\n" + CSS + CULTURA_CSS + STUDIO_CSS + RITOCCHI_CSS + TOMO_CSS + "</style>\n</head>"),
+    ("\n</style>\n</head>", "\n" + CSS + CULTURA_CSS + STUDIO_CSS + RITOCCHI_CSS + TOMO_CSS + PERCORSO_CSS + "</style>\n</head>"),
     # Leggere: ogni volume ha il suo indirizzo (#leggere-3)
     ('  return {nav,wireNav,draw,go(k){ i=k; }};', '  return {nav,wireNav,draw,go(k){ i=k; },sub:()=>String(i+1)};'),
     # i giorni di studio restano per più di un anno: il calendario della plancia ne mostra sei mesi

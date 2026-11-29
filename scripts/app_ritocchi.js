@@ -7,11 +7,11 @@ const UIX=(function(){
   const phone=()=>{ try{ return matchMedia(PHONE).matches; }catch(e){ return false; } };
   const calm=()=>{ try{ return matchMedia("(prefers-reduced-motion:reduce)").matches; }catch(e){ return false; } };
   /* nell'ordine della barra in alto: 1–9 sulla tastiera, 0 per il profilo */
-  const ORD=["leggere","himo","esercizi","lessico","ascolto","jisho","bunka","legami","mame"];
-  const NOME={leggere:"Leggere",himo:"紐解く",esercizi:"Esercizi",lessico:"Lessico",ascolto:"Ascolto",
+  const ORD=["michi","leggere","himo","esercizi","lessico","ascolto","jisho","bunka","legami"];
+  const NOME={michi:"道 Percorso",mame:"豆知識",leggere:"Leggere",himo:"紐解く",esercizi:"Esercizi",lessico:"Lessico",ascolto:"Ascolto",
     jisho:"辞書",bunka:"文化",legami:"縁",mame:"豆知識",tu:"Il tuo profilo",tomo:"文通"};
-  const BB=[["leggere","読","Leggere"],["esercizi","習","Esercizi"],["jisho","辞","Dizionario"],["bunka","文","Cultura"]];
-  const ALTRO=[["himo","紐解く","ogni kanji sciolto nei suoi pezzi"],["lessico","Lessico","nuclei di parole e carta del Giappone"],
+  const BB=[["michi","道","Percorso"],["esercizi","習","Esercizi"],["jisho","辞","Dizionario"],["bunka","文","Cultura"]];
+  const ALTRO=[["leggere","Leggere","gli otto volumi sui kanji dell'N5"],["himo","紐解く","ogni kanji sciolto nei suoi pezzi"],["lessico","Lessico","nuclei di parole e carta del Giappone"],
     ["ascolto","Ascolto","l'accento che distingue le parole"],["legami","縁","la mappa dei legami fra i kanji"],
     ["mame","豆知識","una curiosità al giorno"]];
   let last="", popping=false, booted=false;
@@ -30,7 +30,8 @@ const UIX=(function(){
   }
   function goHash(h){
     const [v,s]=String(h||"").split("-"); if(!MOD[v]) return false;
-    const ok=SUBS[v]&&SUBS[v].includes(s);
+    const ok=SUBS[v]?SUBS[v].includes(s):!!(s&&MOD[v].valido&&MOD[v].valido(s));
+    if(ok&&v==="michi"&&MICHI.go) MICHI.go(s);
     if(ok&&v==="tu"&&TU.go){ TU.go(s); return true; }
     if(ok&&v==="legami"&&EN.go){ EN.go(s); return true; }
     if(ok&&v==="leggere"&&VO.go) VO.go(+s-1);
@@ -175,7 +176,7 @@ const UIX=(function(){
     const h=location.hash.slice(1);
     let ok=false; try{ ok=TOMO.avvio(h); }catch(e){}
     if(!ok) try{ ok=h&&goHash(h); }catch(e){}
-    if(!ok) setView("leggere");
+    if(!ok) setView("michi");
     booted=true;
     try{ history.replaceState(null,"","#"+here()); }catch(e){}
   }

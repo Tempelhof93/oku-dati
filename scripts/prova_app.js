@@ -59,7 +59,14 @@ async page => {
     ["Uso offline", "TU.go('dati')", 1500, "document.getElementById('of_all')?'':'sezione assente'"],
     ["Scorciatoia ?", "document.activeElement.blur();document.dispatchEvent(new KeyboardEvent('keydown',{key:'?',bubbles:true}))", 400, "(document.getElementById('uxKeys')&&!document.getElementById('uxKeys').hidden&&getComputedStyle(document.getElementById('uxKeys')).display!=='none')?'':'elenco non visibile'"],
     ["Scorciatoie: chiudi", "document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))", 300, "getComputedStyle(document.getElementById('uxKeys')).display==='none'?'':'elenco ancora aperto'"],
-    ["Guida: 15 passi", "TOUR.start()", 800, "/di 15/.test(document.getElementById('tourStep').innerText)?'':document.getElementById('tourStep').innerText"],
+    ["道: Oggi", "MICHI.go('oggi');setView('michi')", 3000, "document.querySelector('.mi-next')&&document.querySelectorAll('.mi-u').length===9?'':'unità: '+document.querySelectorAll('.mi-u').length"],
+    ["道: lezione di kana", "MICHI.apri('h1')", 1500, "document.querySelectorAll('.mi-k').length===10&&location.hash==='#michi-h1'?'':'kana: '+document.querySelectorAll('.mi-k').length+' '+location.hash"],
+    ["道: esercizio del kana", "document.querySelector('[data-mi=avanti]').click()", 800, "document.querySelectorAll('.mi-opts .opt').length===4?'':'opzioni: '+document.querySelectorAll('.mi-opts .opt').length"],
+    ["道: risposta giusta", "(()=>{const g=MICHI._giusta();[...document.querySelectorAll('.mi-opts .opt')].find(b=>b.dataset.o===g).click();})()", 600, "/Giusto/.test((document.querySelector('.fb')||{}).textContent||'')?'':'riscontro mancante'"],
+    ["道: lezione di kanji", "MICHI.apri('v1l1')", 1500, "document.querySelectorAll('.mi-passi li').length===5?'':'passi: '+document.querySelectorAll('.mi-passi li').length"],
+    ["道: i kanji della lezione", "document.querySelector('[data-mi=avanti]').click()", 1200, "document.querySelectorAll('.dz-kj').length===6?'':'kanji: '+document.querySelectorAll('.dz-kj').length"],
+    ["道: verifica per saltare il kana", "MICHI.go('oggi');setView('michi');setTimeout(()=>document.querySelector('[data-mi=salto]').click(),400)", 1500, "document.querySelectorAll('.mi-opts .opt').length===4?'':'nessuna domanda'"],
+    ["Guida: 16 passi", "TOUR.start()", 800, "/di 16/.test(document.getElementById('tourStep').innerText)?'':document.getElementById('tourStep').innerText"],
   ];
   for (const [nome, azione, attesa, verifica] of passi) {
     let esito = "";
@@ -133,6 +140,8 @@ async page => {
   await page.addScriptTag({path: "__AXE__"});
   const viste = [
     ["Leggere", "setView('leggere')"],
+    ["道 Oggi", "MICHI.go('oggi');setView('michi')"],
+    ["道 lezione di kana", "MICHI.apri('h1')"],
     ["辞書 con scheda", "DZ.go({mode:'consulta'});setView('jisho');setTimeout(()=>document.querySelectorAll('.dz-row')[2].click(),1500)"],
     ["文化 letture", "BK.go('letture');setView('bunka')"],
     ["文化 stagioni", "BK.go('stagioni');setView('bunka')"],

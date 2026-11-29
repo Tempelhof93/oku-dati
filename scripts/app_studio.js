@@ -153,7 +153,7 @@ const KJPOP=(function(){
 
 /* ---------- ricerca unica: sezioni, kanji, parole, grammatica, letture, canzoni, temi ---------- */
 const CERCA=(function(){
-  const SEZ=[["leggere","Leggere","gli otto volumi sui kanji dell'N5"],["himo","紐解く","ogni kanji sciolto nei suoi pezzi"],
+  const SEZ=[["michi","道 Percorso","la strada passo passo, dal kana ai kanji"],["leggere","Leggere","gli otto volumi sui kanji dell'N5"],["himo","紐解く","ogni kanji sciolto nei suoi pezzi"],
     ["esercizi","Esercizi","ripasso a ripetizione spaziata"],["lessico","Lessico","nuclei di parole e carta del Giappone"],
     ["ascolto","Ascolto","l'accento che distingue le parole"],["jisho","辞書","il dizionario di tutti i livelli"],
     ["bunka","文化","letture, stagioni, canzoni, dialetti, temi"],["legami","縁","la mappa dei legami"],

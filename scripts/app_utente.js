@@ -77,6 +77,7 @@ const SYNC=(function(){
 const PL=(function(){
   const SEZ=[
     ["leggere","Leggere","8 volumi sui kanji dell'N5"],
+    ["michi","道 Percorso","la strada passo passo, dal kana ai kanji"],
     ["esercizi","Esercizi","ripasso a ripetizione spaziata"],
     ["lessico","Lessico","nuclei di parole e carta del Giappone"],
     ["ascolto","Ascolto","l'accento che distingue le parole"],
