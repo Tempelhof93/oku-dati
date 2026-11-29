@@ -41,6 +41,12 @@ async page => {
     ["Profilo: Ritratto", "TU.go('ritratto')", 800, "document.querySelector('.big3')?'':'nessun ritratto'"],
     ["Profilo: Scrittoio", "TU.go('scrittoio')", 6000, "(document.getElementById('sc_m')||/hanno la glossa/.test(document.querySelector('#app').innerText))?'':'nessun campo'"],
     ["Profilo: Dati", "TU.go('dati')", 600, "document.getElementById('io_exp')?'':'nessun pulsante'"],
+    ["Indirizzo della pagina", "BK.go('canzoni');setView('bunka')", 1500, "location.hash==='#bunka-canzoni'?'':'indirizzo: '+location.hash"],
+    ["Indirizzo: altra sezione", "setView('mame')", 800, "location.hash==='#mame'?'':'indirizzo: '+location.hash"],
+    ["Tasto Indietro", "history.back()", 2500, "(view==='bunka'&&BK.sub()==='canzoni')?'':'dopo Indietro: '+view+' '+location.hash"],
+    ["Scorciatoia /", "document.dispatchEvent(new KeyboardEvent('keydown',{key:'/',bubbles:true}))", 3000, "(view==='jisho'&&document.activeElement&&document.activeElement.id==='dz_q')?'':'vista: '+view"],
+    ["Scorciatoia ?", "document.activeElement.blur();document.dispatchEvent(new KeyboardEvent('keydown',{key:'?',bubbles:true}))", 400, "(document.getElementById('uxKeys')&&!document.getElementById('uxKeys').hidden&&getComputedStyle(document.getElementById('uxKeys')).display!=='none')?'':'elenco non visibile'"],
+    ["Scorciatoie: chiudi", "document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))", 300, "getComputedStyle(document.getElementById('uxKeys')).display==='none'?'':'elenco ancora aperto'"],
     ["Guida: 15 passi", "TOUR.start()", 800, "/di 15/.test(document.getElementById('tourStep').innerText)?'':document.getElementById('tourStep').innerText"],
   ];
   for (const [nome, azione, attesa, verifica] of passi) {
@@ -53,6 +59,21 @@ async page => {
     out.passi.push([nome, esito]);
   }
   await page.evaluate("(()=>{ const t=document.getElementById('tour'); if(t) t.classList.remove('on'); })()");
+
+  /* telefono: la barra in basso al posto delle schede in alto, e il pannello «Altro» */
+  try {
+    await page.setViewportSize({width: 390, height: 844});
+    await page.evaluate("setView('leggere')"); await sleep(800);
+    const bar = await page.evaluate("(()=>{ const b=document.querySelector('.botbar'), t=document.querySelector('header.top .tabs'); return (b&&getComputedStyle(b).display!=='none'&&getComputedStyle(t).display==='none')?'':'barra: '+(b?getComputedStyle(b).display:'assente'); })()");
+    out.passi.push(["Telefono: barra in basso", bar]);
+    const chiuso = await page.evaluate("getComputedStyle(document.getElementById('bbSheet')).display==='none'?'':'«Altro» aperto senza clic'");
+    out.passi.push(["Telefono: «Altro» chiuso all'avvio", chiuso]);
+    await page.click("#bbMore"); await sleep(400);
+    await page.click('.bb-sheet [data-bb="legami"]'); await sleep(1500);
+    const via = await page.evaluate("(view==='legami'&&getComputedStyle(document.getElementById('bbSheet')).display==='none')?'':'vista: '+view");
+    out.passi.push(["Telefono: «Altro» → 縁", via]);
+  } catch (e) { out.passi.push(["Telefono", "eccezione: " + String(e.message || e).split("\n")[0]]); }
+  await page.setViewportSize({width: 1280, height: 900});
 
   /* accessibilità (axe-core, regole WCAG 2 A e AA) sulle schermate principali, in chiaro e in scuro */
   await page.addScriptTag({path: "__AXE__"});

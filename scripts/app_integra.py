@@ -24,6 +24,8 @@ CULTURA_CSS = (Path(__file__).parent / "app_cultura.css").read_text(encoding="ut
 UTENTE_JS = (Path(__file__).parent / "app_utente.js").read_text(encoding="utf-8")
 SITO_CLAUDE_JS = (Path(__file__).parent / "app_sito_claude.js").read_text(encoding="utf-8")
 SCRITTOIO_JS = (Path(__file__).parent / "app_scrittoio.js").read_text(encoding="utf-8")
+RITOCCHI_JS = (Path(__file__).parent / "app_ritocchi.js").read_text(encoding="utf-8")
+RITOCCHI_CSS = (Path(__file__).parent / "app_ritocchi.css").read_text(encoding="utf-8")
 
 
 def conti() -> str:
@@ -336,7 +338,7 @@ const DZ=(function(){
       Promise.all(groups().map(([g])=>load(g).catch(()=>null))).then(draw); };
     try{ linkAll(app); }catch(e){}
   }
-  return {start,nav,wireNav,draw,go,tono};
+  return {start,nav,wireNav,draw,go,tono,sub:()=>mode==="esercizio"?qkind:mode};
 })();
 
 """
@@ -418,7 +420,7 @@ PATCHES = [
      '    <button class="tab" role="tab" aria-controls="app" data-v="bunka" aria-selected="false"\n'
      '      title="文化 bunka — la cultura: stagioni, canzoni, temi">文化</button>\n'),
     ("/* ===================== router ===================== */",
-     UTENTE_JS.replace("__CONTI__", conti()) + SCRITTOIO_JS + CULTURA_JS + PREF_X + DZ +
+     UTENTE_JS.replace("__CONTI__", conti()) + SCRITTOIO_JS + CULTURA_JS + PREF_X + DZ + RITOCCHI_JS +
      "/* ===================== router ===================== */"),
     # la pagina utente: la plancia (prima pagina) e «Dati e dispositivi» accanto alle pagine che c'erano
     ('  let page="profilo";\n', '  let page="plancia";\n'),
@@ -437,7 +439,7 @@ PATCHES = [
      '    if(page==="ritratto"){ $("app").innerHTML=viewRitratto(); wireRitratto(); animate();'),
     ('    $("foot").textContent="Quello che scrivi qui resta sul tuo dispositivo e segue il tuo account.";\n  }\n  return {nav,wireNav,draw};',
      '    $("foot").textContent="Quello che scrivi qui resta sul tuo dispositivo e segue il tuo account.";\n  }\n'
-     '  return {nav,wireNav,draw,go:p=>{ page=p; setView("tu"); }};'),
+     '  return {nav,wireNav,draw,go:p=>{ page=p; setView("tu"); },sub:()=>page};'),
     # la scheda della prefettura sulla carta: sotto la nota, ciò che sanno i dati raccolti
     ("    if(p.note) s+='<p class=\"pn pnote\">'+p.note+'</p>';\n",
      "    if(p.note) s+='<p class=\"pn pnote\">'+p.note+'</p>';\n    s+=PREFX(sel);\n"),
@@ -480,7 +482,27 @@ PATCHES = [
      'diritti riservati · dati da fonti aperte: CC BY-SA 4.0 · <a href="COPYRIGHT.md">copyright</a> · '
      '<a href="LICENZE.md">fonti e licenze</a> · <a href="PRIVACY.md">privacy</a></p>'),
     # 5. stile (prima della chiusura del foglio di stile principale)
-    ("\n</style>\n</head>", "\n" + CSS + CULTURA_CSS + "</style>\n</head>"),
+    ("\n</style>\n</head>", "\n" + CSS + CULTURA_CSS + RITOCCHI_CSS + "</style>\n</head>"),
+    # ritocchi: dopo ogni cambio di sezione (barra in basso, indirizzo, pillole, dissolvenza)
+    ('  window.scrollTo({top:0,behavior:"instant"});\n  markMame();\n}',
+     '  window.scrollTo({top:0,behavior:"instant"});\n  markMame();\n  try{ UIX.after(v); }catch(e){}\n}'),
+    # all'avvio si apre la sezione dell'indirizzo (#jisho, #bunka-canzoni…), altrimenti Leggere
+    ('setView("leggere");\nmarkMame();\nTOUR.wire();', 'UIX.init();\nmarkMame();\nTOUR.wire();'),
+    # 縁: l'etichetta di un'area non copre il cerchio di un'altra; se sotto non c'è posto, va sopra
+    ('  let C={},TILE_P=null,tileKey="",PAT=null,LBL=[],LOCAL_OUT=120;',
+     '  let C={},TILE_P=null,tileKey="",PAT=null,LBL=[],OBS=[],LOCAL_OUT=120;'),
+    ('          LBL.push({t:n.t||n.label,x:n.sx,y:n.sy+r+14*scale,a:ctx.globalAlpha,',
+     '          OBS.push({x:n.sx,y:n.sy,w:r*1.1,h:r*1.1,id:n.id});\n'
+     '          LBL.push({t:n.t||n.label,x:n.sx,y:n.sy+r+14*scale,y2:n.sy-r-14*scale,id:n.id,a:ctx.globalAlpha,'),
+    ('        const x=clamp(L.x,w+2,W-w-2), y=Math.min(L.y,H-h-2);   /* mai tagliata dal bordo */\n'
+     '        if(placed.some(p=>Math.abs(p.x-x)<p.w+w&&Math.abs(p.y-y)<p.h+h)) continue;\n',
+     '        const x=clamp(L.x,w+2,W-w-2);   /* mai tagliata dal bordo */\n'
+     '        const lab=y=>placed.some(p=>Math.abs(p.x-x)<p.w+w&&Math.abs(p.y-y)<p.h+h);\n'
+     '        const disc=y=>OBS.some(o=>o.id!==L.id&&Math.abs(o.x-x)<o.w+w&&Math.abs(o.y-y)<o.h+h);\n'
+     '        /* sotto il cerchio; se lì copre un\'altra area, sopra; se c\'è già un\'altra etichetta, si tace */\n'
+     '        const ys=[Math.min(L.y,H-h-2)]; if(L.y2!=null) ys.push(Math.max(L.y2,h+2));\n'
+     '        let y=ys.find(v=>!lab(v)&&!disc(v)); if(y==null) y=ys.find(v=>!lab(v)); if(y==null) continue;\n'),
+    ('      ctx.globalAlpha=1; LBL.length=0;\n', '      ctx.globalAlpha=1; LBL.length=0; OBS.length=0;\n'),
 ]
 
 

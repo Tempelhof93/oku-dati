@@ -46,7 +46,7 @@ const SC=(function(){
       '<div class="tfield sc-in"><input id="sc_m" autocomplete="off" placeholder="la tua glossa italiana" value="'+
       esc(glossa(w.k,w.r))+'"></div>'+
       '<div class="bar"><span><button class="btn quiet" id="sc_prev">Correggi l\'ultima</button> '+
-      '<button class="btn quiet" id="sc_skip">Salta</button></span><button class="btn" id="sc_save">Salva e avanti ↵</button></div></div>';
+      '<button class="btn quiet" id="sc_skip">Salta</button></span><button class="btn" id="sc_save">Salva e avanti<span class="sc-enter"> ↵</span></button></div></div>';
     const recenti=Object.entries(S().p).filter(([,v])=>v&&v.m).sort((a,b)=>b[1].t-a[1].t).slice(0,8);
     if(recenti.length) h+='<div class="sect">Le ultime che hai scritto</div>'+recenti.map(([kr,v])=>
       '<p class="pn"><b class="jp">'+esc(kr.split("|")[0])+'</b> <small>'+esc(kr.split("|")[1])+'</small> — '+esc(v.m)+'</p>').join("");
@@ -85,7 +85,7 @@ const SC=(function(){
       (o.o?'<p class="dz-s">字源 '+esc(o.ot||"")+": "+esc(o.o.slice(0,220))+'</p>'
         :o.oe?'<p class="dz-s">字源 '+enTag+esc(o.oe.slice(0,220))+'</p>':"")+
       '<div class="tfield sc-in"><input id="sc_k" autocomplete="off" placeholder="glossa italiana del kanji"></div>'+
-      '<div class="bar"><button class="btn quiet" id="sc_kskip">Salta</button><button class="btn" id="sc_ksave">Salva e avanti ↵</button></div></div>';
+      '<div class="bar"><button class="btn quiet" id="sc_kskip">Salta</button><button class="btn" id="sc_ksave">Salva e avanti<span class="sc-enter"> ↵</span></button></div></div>';
   }
   function wKanji(){
     document.querySelectorAll("#sc_kl [data-l]").forEach(b=>b.onclick=()=>{ klv=+b.dataset.l; kidx=0; TU.go("scrittoio"); });

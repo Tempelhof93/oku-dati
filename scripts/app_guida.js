@@ -1,8 +1,9 @@
   const STEPS=[
-    {sel:".tabs",t:"Nove sezioni, e un profilo",
+    {get sel(){ try{ return UIX.phone()?".botbar":".tabs"; }catch(e){ return ".tabs"; } },t:"Nove sezioni, e un profilo",
      x:"Leggere: gli otto volumi sui kanji dell'N5. 紐解く: ogni kanji sciolto nei suoi pezzi. Esercizi: il ripasso. "+
        "Lessico: le parole per nuclei e la carta del Giappone. Ascolto: l'accento. 辞書: il dizionario di tutti i livelli. "+
-       "文化: letture, stagioni, canzoni, dialetti, temi. 縁: la mappa dei legami. 豆知識: una curiosità al giorno.",
+       "文化: letture, stagioni, canzoni, dialetti, temi. 縁: la mappa dei legami. 豆知識: una curiosità al giorno. "+
+       "Sul telefono le sezioni stanno nella barra in basso: «Altro» apre le cinque che non ci stanno.",
      go:()=>setView("leggere")},
     {sel:"#app",t:"Comincia dalla Plancia",
      x:"Il cerchio con l'omino in alto a destra apre il tuo profilo, e la prima pagina è la <b>Plancia</b>. "+
@@ -58,7 +59,7 @@
        "uguali su telefono e computer con un Gist privato del tuo GitHub, o attivare Claude con una tua chiave. "+
        "Nessun cookie, nessuna statistica.",
      go:()=>{ try{ TU.go("dati"); }catch(e){ setView("tu"); } }},
-    {sel:".tabs",t:"豆知識",
+    {get sel(){ try{ return UIX.phone()?".botbar":".tabs"; }catch(e){ return ".tabs"; } },t:"豆知識",
      x:"«Sapere-fagiolo»: una curiosità al giorno sulla lingua, scelta dalla data — la stessa "+
        "per tutta la giornata. Ogni voce rimanda al punto dell'app dove la cosa si tocca con mano.",
      go:()=>setView("mame")},
@@ -67,6 +68,8 @@
        "deforma mentre avanza, e in qualche punto parte in avanti seguendo la fibra.",
      go:()=>setView("leggere")},
     {sel:".userbtn",t:"La guida resta qui",
-     x:"Puoi rivederla quando vuoi dal profilo, in «Chi sei». Buono studio: 頑張って!",
+     x:"Puoi rivederla quando vuoi dal profilo, in «Chi sei». Ogni pagina ha il suo indirizzo, quindi il tasto "+
+       "Indietro del browser ti riporta dov'eri. Sul computer, il tasto <b>?</b> mostra le scorciatoie da tastiera. "+
+       "Buono studio: 頑張って!",
      go:()=>setView("leggere")}
   ];

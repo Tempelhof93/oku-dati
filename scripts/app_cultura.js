@@ -117,9 +117,9 @@ const BK=(function(){
       '<div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'+
       '<input id="bk_q" type="search" autocomplete="off" placeholder="Cerca titolo o autore" value="'+esc(q)+'"></div>';
     h+=list.slice(0,shown).map((x,i)=>{ const c=x.cov[llv]||0;
-      return '<button class="dz-row'+(open===i?" on":"")+'" data-i="'+i+'"><span class="dz-k">'+(letto[x.id]?"✓ ":"")+esc(x.t)+'</span>'+
-        '<span class="dz-r">'+esc(x.a||CAT[x.cat]||x.cat||"")+'</span><span class="dz-m"><span class="bk-cov"><i style="width:'+
-        Math.round(c)+'%"></i></span> '+Math.round(c)+'% · '+x.c.toLocaleString("it-IT")+' caratteri</span></button>'+
+      return '<button class="dz-row bk-li'+(open===i?" on":"")+'" data-i="'+i+'"><span class="dz-k">'+(letto[x.id]?"✓ ":"")+esc(x.t)+'</span>'+
+        '<span class="dz-r">'+esc(x.a||CAT[x.cat]||x.cat||"")+'</span><span class="dz-m bk-num"><span class="bk-cov"><i style="width:'+
+        Math.round(c)+'%"></i></span><span class="bk-pc">'+Math.round(c)+'%</span><span class="bk-ch">'+x.c.toLocaleString("it-IT")+' caratteri</span></span></button>'+
         (open===i?'<div class="dz-card" id="bk_text"><p class="dz-s dots">Carico il testo</p></div>':""); }).join("");
     if(list.length>shown) h+='<div class="bar"><span>'+shown+" di "+list.length+'</span><button class="btn quiet" id="bk_more">Altri</button></div>';
     $("app").innerHTML=panel("読み物",(lsrc==="aozora"?"racconti per ragazzi di pubblico dominio, con i furigana originali":
@@ -211,6 +211,6 @@ const BK=(function(){
   /* per la plancia: aprire una pagina, e il periodo dell'anno in corso */
   function go(p){ page=p; open=null; tema=null; q=""; shown=60; }
   function oggi(){ const C=window.OKU_CAL; if(!C) return null; return C.sekki[current(C).i]; }
-  return {nav,wireNav,draw,go,oggi};
+  return {nav,wireNav,draw,go,oggi,sub:()=>page};
 })();
 

@@ -1,0 +1,69 @@
+
+/* ===================== ritocchi dell'interfaccia ===================== */
+.bb-sheet[hidden],.ux-keys[hidden]{display:none}
+/* le schede che scorrono in vista non finiscono sotto la barra in alto */
+html{scroll-padding-top:4.8rem}
+/* pillole e schede: una sfumatura sul bordo dice che la fila continua */
+.ux-fl{-webkit-mask-image:linear-gradient(to right,transparent,#000 1.8rem);mask-image:linear-gradient(to right,transparent,#000 1.8rem)}
+.ux-fr{-webkit-mask-image:linear-gradient(to left,transparent,#000 1.8rem);mask-image:linear-gradient(to left,transparent,#000 1.8rem)}
+.ux-fl.ux-fr{-webkit-mask-image:linear-gradient(to right,transparent,#000 1.8rem,#000 calc(100% - 1.8rem),transparent);
+  mask-image:linear-gradient(to right,transparent,#000 1.8rem,#000 calc(100% - 1.8rem),transparent)}
+/* cambio di sezione: una dissolvenza breve (spenta con «riduci movimento») */
+@media (prefers-reduced-motion:no-preference){
+  #app.ux-in{animation:uxin .24s cubic-bezier(.2,.7,.3,1)}
+  @keyframes uxin{from{opacity:0;transform:translateY(5px)}}
+}
+/* barra in basso: solo sul telefono */
+.top-now,.botbar{display:none}
+@media (max-width:40rem){
+  header.top .tabs{display:none}
+  .top-now{display:block;flex:1 1 auto;min-width:0;font-family:var(--mincho);font-size:1rem;color:var(--ink);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:.2rem}
+  .botbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;
+    padding:.3rem max(.4rem,env(safe-area-inset-left,0px)) calc(.3rem + env(safe-area-inset-bottom,0px)) max(.4rem,env(safe-area-inset-right,0px));
+    border-radius:var(--r) var(--r) 0 0;border-bottom:none;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  .wrap{padding-bottom:calc(6.5rem + env(safe-area-inset-bottom,0px))}
+  html{scroll-padding-bottom:calc(5rem + env(safe-area-inset-bottom,0px))}
+}
+.bb{position:relative;display:flex;flex-direction:column;align-items:center;gap:.12rem;border:none;background:none;
+  color:var(--ink-2);font:inherit;padding:.3rem 0 .2rem;cursor:pointer;min-height:3.1rem;-webkit-tap-highlight-color:transparent}
+.bb-g{display:grid;place-items:center;width:3.2rem;height:1.85rem;border-radius:999px;font-family:var(--mincho);
+  font-size:1.12rem;line-height:1;transition:background .22s,color .22s}
+.bb-g svg{width:20px;height:20px;fill:currentColor}
+.bb-t{font-size:.7rem;line-height:1.1}
+.bb[aria-current="page"]{color:var(--ink)}
+.bb[aria-current="page"] .bb-g{background:var(--ai);color:var(--on-ai)}
+.bb.ux-dot::after{content:"";position:absolute;top:.35rem;left:calc(50% + .95rem);width:7px;height:7px;border-radius:50%;
+  background:var(--ai);box-shadow:0 0 0 2px var(--glass)}
+.bb-sheet{position:absolute;right:.5rem;left:.5rem;bottom:calc(100% + .5rem);display:grid;gap:.15rem;padding:.4rem;
+  border-radius:var(--r);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+@media (prefers-reduced-motion:no-preference){.bb-sheet:not([hidden]){animation:rise .22s cubic-bezier(.2,.7,.3,1)}}
+.bb-it{display:flex;align-items:baseline;gap:.7rem;text-align:left;border:none;background:none;color:var(--ink);font:inherit;
+  padding:.65rem .75rem;border-radius:11px;cursor:pointer}
+.bb-it b{font-weight:500;font-size:1.02rem;min-width:4.2rem}
+.bb-it b.jp{font-family:var(--mincho)}
+.bb-it span{font-size:.8rem;color:var(--ink-3)}
+.bb-it[aria-current="page"]{background:var(--glass-2)}
+.bb-it[aria-current="page"] b{color:var(--ai-txt)}
+/* elenco delle scorciatoie */
+.ux-keys{position:fixed;z-index:90;left:50%;top:50%;transform:translate(-50%,-50%);width:min(23rem,calc(100vw - 2rem));
+  padding:1.1rem 1.2rem 1rem;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.ux-keys h3{margin:0 0 .7rem;font-size:1rem;font-weight:600}
+.ux-keys dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem .9rem;margin:0 0 .9rem;font-size:.88rem;color:var(--ink-2)}
+.ux-keys dt{text-align:right;white-space:nowrap}
+.ux-keys dd{margin:0}
+.ux-keys kbd{display:inline-block;min-width:1.5rem;text-align:center;font:inherit;font-size:.8rem;color:var(--ink);
+  border:1px solid var(--line-2);border-bottom-width:2px;border-radius:6px;padding:.05rem .35rem;background:var(--glass-2)}
+/* elenco delle letture: titolo, autore e copertura in colonne fisse */
+.dz-row.bk-li{grid-template-columns:minmax(0,1fr) minmax(0,9rem) 13.5rem}
+.bk-li .dz-k{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-li .dz-r{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-num{display:flex;align-items:center;gap:.45rem;font-variant-numeric:tabular-nums}
+.bk-pc{min-width:2.6rem;text-align:right}
+.bk-ch{color:var(--ink-3)}
+@media (max-width:30rem){.dz-row.bk-li{grid-template-columns:minmax(0,1fr) auto}}
+/* Scrittoio: il pulsante non va a capo; il simbolo dell'invio solo dove c'è una tastiera */
+#sc_save,#sc_ksave{white-space:nowrap}
+@media (pointer:coarse){.sc-enter{display:none}}
+/* Plancia al primo avvio */
+.pl-via b{color:var(--ai-txt)}

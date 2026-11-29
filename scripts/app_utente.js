@@ -103,9 +103,16 @@ const PL=(function(){
       l.t+'</span></button>').join("")+'</div>';
     /* oggi */
     h+='<div class="sect">Oggi</div><div class="pl-grid">'+
-      '<button class="pl-tile" data-go="esercizi"><small>Ripasso</small><b>'+(S?S.due:"—")+'</b><span>carte da ripassare'+
-        (S&&S.streak?" · "+S.streak+" giorni di fila":"")+'</span></button>'+
-      '<button class="pl-tile" data-go="jisho:lettura"><small>辞書 · N'+lv+'</small><b>'+(cons["n"+lv]||0)+'</b><span>parole consolidate: allenati su lettura e accento</span></button>'+
+      /* al primo avvio uno zero sembra una pagina vuota: al suo posto, da dove cominciare */
+      (S&&!S.mat&&!S.corso
+        ?'<button class="pl-tile pl-via" data-go="esercizi"><small>Ripasso</small><b class="jp">始める</b><span>nessuna carta ancora: '+
+          'la prima tappa del cammino ti aspetta →</span></button>'
+        :'<button class="pl-tile" data-go="esercizi"><small>Ripasso</small><b>'+(S?(S.due||"✓"):"—")+'</b><span>'+
+          (S&&!S.due?"niente da ripassare oggi":"carte da ripassare")+(S&&S.streak?" · "+S.streak+" giorni di fila":"")+'</span></button>')+
+      (!Object.keys(ST.d().dz||{}).length
+        ?'<button class="pl-tile pl-via" data-go="jisho:lettura"><small>辞書 · N'+lv+'</small><b class="jp">始める</b><span>allenati su lettura '+
+          'e accento delle parole N'+lv+' →</span></button>'
+        :'<button class="pl-tile" data-go="jisho:lettura"><small>辞書 · N'+lv+'</small><b>'+(cons["n"+lv]||0)+'</b><span>parole consolidate: allenati su lettura e accento</span></button>')+
       '<button class="pl-tile" data-go="bunka:stagioni" id="pl_sk"><small>季節</small><b class="jp">…</b><span>il periodo dell\'anno</span></button>'+
       '<button class="pl-tile" data-go="bunka:letture" id="pl_rd"><small>読み物</small><b>…</b><span>una lettura alla tua portata</span></button>'+
       '</div>';
