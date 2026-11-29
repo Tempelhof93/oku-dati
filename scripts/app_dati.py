@@ -210,8 +210,9 @@ def main():
         for n, rel in (alt.get(f"{x['k']}|{x['r']}") or {}).items():
             src = ROOT / rel
             if src.exists():
-                shutil.copy2(src, APP / "audio" / "alt" / src.name)
-                x["au"][n] = src.name
+                ogg = src.stem + ".ogg"   # stesso file (Opus in Ogg): .ogg è servito anche dagli artifact
+                shutil.copy2(src, APP / "audio" / "alt" / ogg)
+                x["au"][n] = ogg
     w(OUT / "revisione.js", "/* Oku — per lo Scrittoio: campione di revisione e discordanze di accento (Kanjium ↔ Wikizionario) */\n"
       "window.OKU_REV=" + js({"campione": camp, "accento": disc}) + ";\n")
 
