@@ -1,16 +1,20 @@
-/* Oku — server di 文通 (la corrispondenza fra chi studia e un amico giapponese).
+/* Oku — il server: gli account (accesso, ruoli, progressi) e il 文通 (la corrispondenza con un amico giapponese).
    © 2026 Giorgio Berti — tutti i diritti riservati.
 
    Solo Node (≥ 22.13), nessuna libreria esterna: node:http, node:sqlite, node:crypto.
    Avvio:   node server/oku-server.mjs            (porta 8787, database server/dati/oku.sqlite)
+   Account: node server/oku-server.mjs crea-account --accesso EMAIL_O_NOME --nome "Nome" --ruolo admin|studente
+              [--profilo file.json] [--sito https://…/oku/]   → stampa il link di attivazione (la password la sceglie
+              chi lo apre); node server/oku-server.mjs elenca-account
    Variabili: OKU_PORTA, OKU_DB, OKU_ORIGINI (origini ammesse, separate da virgola)
 
-   Cosa conserva: il nome scelto da ciascuno, il ruolo, i legami fra studente e amico, i messaggi.
-   Nessuna email, nessuna password, nessun indirizzo IP salvato. La chiave di accesso è casuale
-   e il server ne tiene solo l'impronta (SHA-256). Chi cancella il proprio spazio cancella tutto. */
+   Account: accesso (email o nome), nome, ruolo, password protetta con scrypt (sale casuale), progressi dell'app.
+   文通: il nome scelto, il ruolo, i legami fra studente e amico, i messaggi; la chiave è casuale.
+   Di ogni chiave e codice il server tiene solo l'impronta (SHA-256). Nessun indirizzo IP nel database. */
 import http from "node:http";
 import {DatabaseSync} from "node:sqlite";
-import {randomBytes, createHash} from "node:crypto";
+import {randomBytes, createHash, scryptSync, timingSafeEqual} from "node:crypto";
+import {readFileSync} from "node:fs";
 import {mkdirSync} from "node:fs";
 import {dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
@@ -38,6 +42,13 @@ db.exec(`
   CREATE TABLE IF NOT EXISTS risposte(id TEXT PRIMARY KEY, voce TEXT NOT NULL REFERENCES voci(id) ON DELETE CASCADE,
     autore TEXT NOT NULL REFERENCES utenti(id) ON DELETE CASCADE, testo TEXT NOT NULL DEFAULT '', giudizio TEXT,
     nota TEXT NOT NULL DEFAULT '', creato INTEGER NOT NULL);
+  CREATE TABLE IF NOT EXISTS account(id TEXT PRIMARY KEY, accesso TEXT NOT NULL UNIQUE, nome TEXT NOT NULL,
+    ruolo TEXT NOT NULL CHECK(ruolo IN ('admin','studente')), password TEXT, attivazione TEXT UNIQUE, scade INTEGER,
+    creato INTEGER NOT NULL);
+  CREATE TABLE IF NOT EXISTS sessioni(chiave TEXT PRIMARY KEY, account TEXT NOT NULL REFERENCES account(id) ON DELETE CASCADE,
+    creato INTEGER NOT NULL, usato INTEGER NOT NULL);
+  CREATE TABLE IF NOT EXISTS progressi(account TEXT PRIMARY KEY REFERENCES account(id) ON DELETE CASCADE,
+    dati TEXT NOT NULL, aggiornato INTEGER NOT NULL);
   CREATE INDEX IF NOT EXISTS voci_legame ON voci(legame, creato);
   CREATE INDEX IF NOT EXISTS risposte_voce ON risposte(voce, creato);
 `);
@@ -71,10 +82,10 @@ function avvisa(ids, evento) {
 setInterval(() => { for (const s of ascolti.values()) for (const res of s) res.write(": ancora qui\n\n"); }, 25000).unref();
 
 /* ---------- lettura delle richieste ---------- */
-function corpo(req) {
+function corpo(req, max = MAX_CORPO) {
   return new Promise((ok, ko) => {
     let n = 0; const parti = [];
-    req.on("data", c => { n += c.length; if (n > MAX_CORPO) { ko(new Errore(413, "richiesta troppo grande")); req.destroy(); } else parti.push(c); });
+    req.on("data", c => { n += c.length; if (n > max) { ko(new Errore(413, "richiesta troppo grande")); req.destroy(); } else parti.push(c); });
     req.on("end", () => { if (!n) return ok({}); try { ok(JSON.parse(Buffer.concat(parti).toString("utf8"))); } catch { ko(new Errore(400, "JSON non valido")); } });
     req.on("error", ko);
   });
@@ -225,6 +236,124 @@ strada("GET", "/api/eventi", (req, _p, _ip, res) => {
   return undefined;                                               /* la risposta resta aperta */
 });
 
+/* ---------- gli account: accesso con password, ruoli, progressi ---------- */
+const MAX_PROGRESSI = 4 * 1024 * 1024, SESSIONE_GIORNI = 180, ATTIVAZIONE_GIORNI = 14;
+const normaAccesso = s => pulisci(s, 120).toLowerCase();
+function hashPw(pw) { const sale = randomBytes(16); return sale.toString("hex") + ":" + scryptSync(pw, sale, 64).toString("hex"); }
+function pwGiusta(pw, salvata) {
+  if (!salvata) return false;
+  const [s, h] = salvata.split(":"), atteso = Buffer.from(h, "hex");
+  const dato = scryptSync(pw, Buffer.from(s, "hex"), 64);
+  return dato.length === atteso.length && timingSafeEqual(dato, atteso);
+}
+function apriSessione(acc) {
+  const chiave = randomBytes(32).toString("base64url"), t = ora();
+  q("INSERT INTO sessioni(chiave,account,creato,usato) VALUES(?,?,?,?)").run(impronta(chiave), acc.id, t, t);
+  return {chiave, account: {accesso: acc.accesso, nome: acc.nome, ruolo: acc.ruolo}};
+}
+function conto(req) {
+  const m = /^Bearer ([A-Za-z0-9_-]{20,})$/.exec(req.headers.authorization || "");
+  if (!m) throw new Errore(401, "serve l'accesso");
+  const s = q("SELECT s.chiave, s.usato, a.* FROM sessioni s JOIN account a ON a.id=s.account WHERE s.chiave=?").get(impronta(m[1]));
+  if (!s || ora() - s.usato > SESSIONE_GIORNI * 864e5) throw new Errore(401, "sessione scaduta: accedi di nuovo");
+  if (ora() - s.usato > 36e5) q("UPDATE sessioni SET usato=? WHERE chiave=?").run(ora(), s.chiave);
+  return s;
+}
+function nuovoAccount(accesso, nome, ruolo, profilo) {
+  accesso = normaAccesso(accesso); nome = pulisci(nome, MAX_NOME);
+  if (!accesso || !nome) throw new Errore(400, "servono accesso e nome");
+  if (ruolo !== "admin" && ruolo !== "studente") throw new Errore(400, "ruolo non valido");
+  if (q("SELECT 1 FROM account WHERE accesso=?").get(accesso)) throw new Errore(409, "esiste già un account con questo accesso");
+  const id = nuovoId(), c = codice() + codice(), t = ora();
+  q("INSERT INTO account(id,accesso,nome,ruolo,attivazione,scade,creato) VALUES(?,?,?,?,?,?,?)")
+    .run(id, accesso, nome, ruolo, impronta(c), t + ATTIVAZIONE_GIORNI * 864e5, t);
+  if (profilo) q("INSERT INTO progressi(account,dati,aggiornato) VALUES(?,?,?)").run(id, JSON.stringify(profilo), t);
+  return {id, accesso, nome, ruolo, codice: c};
+}
+function attivazione(c) {
+  const a = q("SELECT * FROM account WHERE attivazione=?").get(impronta(String(c)));
+  if (!a || ora() > a.scade) throw new Errore(404, "link di attivazione scaduto o già usato");
+  return a;
+}
+
+strada("GET", "/api/account/attivazione/:c", (_r, p) => { const a = attivazione(p.c); return {nome: a.nome, accesso: a.accesso}; });
+
+strada("POST", "/api/account/attiva", async (req, _p, ip) => {
+  limite("att:" + ip, 10);
+  const b = await corpo(req), a = attivazione(b.codice), pw = String(b.password || "");
+  if (pw.length < 8) throw new Errore(400, "la password deve avere almeno 8 caratteri");
+  q("UPDATE account SET password=?, attivazione=NULL, scade=NULL WHERE id=?").run(hashPw(pw), a.id);
+  return apriSessione(a);
+});
+
+strada("POST", "/api/account/accedi", async (req, _p, ip) => {
+  limite("acc:" + ip, 10);
+  const b = await corpo(req), a = q("SELECT * FROM account WHERE accesso=?").get(normaAccesso(b.accesso));
+  if (!a || !pwGiusta(String(b.password || ""), a.password)) throw new Errore(401, "accesso o password non corretti");
+  return apriSessione(a);
+});
+
+strada("POST", "/api/account/esci", req => {
+  const s = conto(req); q("DELETE FROM sessioni WHERE chiave=?").run(s.chiave); return {ok: true};
+});
+
+strada("GET", "/api/account/io", req => { const s = conto(req); return {accesso: s.accesso, nome: s.nome, ruolo: s.ruolo}; });
+
+strada("POST", "/api/account/password", async req => {
+  const s = conto(req), b = await corpo(req), pw = String(b.nuova || "");
+  if (!pwGiusta(String(b.attuale || ""), s.password)) throw new Errore(401, "la password attuale non è corretta");
+  if (pw.length < 8) throw new Errore(400, "la password deve avere almeno 8 caratteri");
+  q("UPDATE account SET password=? WHERE id=?").run(hashPw(pw), s.id);
+  q("DELETE FROM sessioni WHERE account=? AND chiave<>?").run(s.id, s.chiave);   /* gli altri dispositivi riaccedono */
+  return {ok: true};
+});
+
+strada("GET", "/api/account/progressi", req => {
+  const s = conto(req), p = q("SELECT dati, aggiornato FROM progressi WHERE account=?").get(s.id);
+  return p ? {dati: JSON.parse(p.dati), aggiornato: p.aggiornato} : {dati: null, aggiornato: 0};
+});
+
+strada("PUT", "/api/account/progressi", async req => {
+  const s = conto(req); limite("prog:" + s.id, 30);
+  const b = await corpo(req, MAX_PROGRESSI);
+  if (!b.dati || typeof b.dati !== "object") throw new Errore(400, "progressi mancanti");
+  const t = Math.min(+b.aggiornato || ora(), ora() + 60000);
+  q("INSERT INTO progressi(account,dati,aggiornato) VALUES(?,?,?) ON CONFLICT(account) DO UPDATE SET dati=excluded.dati, aggiornato=excluded.aggiornato")
+    .run(s.id, JSON.stringify(b.dati), t);
+  return {aggiornato: t};
+});
+
+/* l'amministrazione: solo per il ruolo admin */
+const admin = req => { const s = conto(req); if (s.ruolo !== "admin") throw new Errore(403, "solo per l'amministratore"); return s; };
+strada("GET", "/api/admin/account", req => {
+  admin(req);
+  return {account: q(`SELECT a.accesso, a.nome, a.ruolo, a.creato, a.password IS NOT NULL AS attivo, p.aggiornato
+    FROM account a LEFT JOIN progressi p ON p.account=a.id ORDER BY a.creato`).all().map(r => ({...r, attivo: !!r.attivo}))};
+});
+strada("POST", "/api/admin/account", async req => {
+  admin(req); const b = await corpo(req, MAX_PROGRESSI);
+  const a = nuovoAccount(b.accesso, b.nome, b.ruolo, b.profilo && typeof b.profilo === "object" ? b.profilo : null);
+  return {accesso: a.accesso, nome: a.nome, ruolo: a.ruolo, codice: a.codice};
+});
+
+/* ---------- da riga di comando: creare ed elencare gli account ---------- */
+function argomento(nome) { const i = process.argv.indexOf("--" + nome); return i > 0 ? process.argv[i + 1] : undefined; }
+const comando = process.argv[2];
+if (comando === "crea-account") {
+  const f = argomento("profilo");
+  const a = nuovoAccount(argomento("accesso"), argomento("nome"), argomento("ruolo") || "studente",
+    f ? JSON.parse(readFileSync(f, "utf8")) : null);
+  const sito = (argomento("sito") || "https://tempelhof93.github.io/oku/").replace(/#.*$/, "");
+  console.log(`account creato: ${a.nome} (${a.ruolo}) — accesso: ${a.accesso}`);
+  console.log(`link di attivazione (vale ${ATTIVAZIONE_GIORNI} giorni, una volta sola): ${sito}#attiva-${a.codice}`);
+  process.exit(0);
+}
+if (comando === "elenca-account") {
+  for (const r of q("SELECT accesso, nome, ruolo, password IS NOT NULL AS attivo FROM account ORDER BY creato").all())
+    console.log(`${r.ruolo.padEnd(8)} ${r.nome.padEnd(20)} ${r.accesso}  ${r.attivo ? "attivo" : "da attivare"}`);
+  process.exit(0);
+}
+
 /* ---------- il server ---------- */
 const server = http.createServer(async (req, res) => {
   const origine = req.headers.origin;
@@ -232,7 +361,7 @@ const server = http.createServer(async (req, res) => {
     res.setHeader("Access-Control-Allow-Origin", origine);
     res.setHeader("Vary", "Origin");
     res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
-    res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
     res.setHeader("Access-Control-Max-Age", "600");
   }
   res.setHeader("X-Content-Type-Options", "nosniff");

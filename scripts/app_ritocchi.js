@@ -41,7 +41,8 @@ const UIX=(function(){
   }
   function onPop(){
     const h=location.hash.slice(1); if(!h||h===here()) return;
-    if(/^amico-/.test(h)){ try{ TOMO.avvio(h); }catch(e){} return; }   /* un invito incollato in una scheda già aperta */
+    if(/^amico-/.test(h)){ try{ TOMO.avvio(h); }catch(e){} return; }
+    if(/^attiva-/.test(h)){ try{ CONTO.avvio(h); }catch(e){} return; }   /* un invito incollato in una scheda già aperta */
     popping=true; try{ goHash(h); }catch(e){} popping=false;
   }
 
@@ -174,7 +175,8 @@ const UIX=(function(){
     ["nav","app"].forEach(id=>{ const el=document.getElementById(id); if(el) o.observe(el,{childList:true,subtree:true}); });
     addEventListener("resize",()=>later(()=>rails(true)));
     const h=location.hash.slice(1);
-    let ok=false; try{ ok=TOMO.avvio(h); }catch(e){}
+    let ok=false; try{ ok=CONTO.avvio(h); }catch(e){}
+    if(!ok) try{ ok=TOMO.avvio(h); }catch(e){}
     if(!ok) try{ ok=h&&goHash(h); }catch(e){}
     if(!ok) setView("michi");
     booted=true;

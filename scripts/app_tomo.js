@@ -9,7 +9,9 @@ const TOMO=(function(){
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
   const ls=(k,v)=>{ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} };
   const sito=()=>typeof OKU_SITO!=="undefined"&&OKU_SITO;
-  const srv=()=>String(lg(K_SRV)||SERVER_PREDEFINITO).replace(/\/+$/,"");
+  /* il server: quello scelto a mano, poi quello ufficiale; sul PC (127.0.0.1) quello locale, se non c'è altro */
+  const srv=()=>String(lg(K_SRV)||SERVER_PREDEFINITO||(/^(127\.0\.0\.1|localhost)$/.test(location.hostname)?"http://127.0.0.1:8787":""))
+    .replace(/\/+$/,"");
   let id=null; try{ id=JSON.parse(lg(K_ID)||"null"); }catch(e){}
   const salvaId=x=>{ id=x; ls(K_ID,x?JSON.stringify(x):null); };
   let io=null, sel=null, voci={}, stato="", errore="", link=null, conferma=false, inv=null, invInfo=null, flusso=null;
@@ -340,7 +342,7 @@ const TOMO=(function(){
   }
   /* la sezione «tomo» del router: la vista dell'amico, o la pagina dello studente se ci si arriva per indirizzo */
   const MODULO={nav:()=>"",wireNav(){},draw(){ $("app").innerHTML=html(); wire($("tomo")); ridisegna(); $("foot").textContent=""; }};
-  return {avvio,MODULO,html,ridisegna,
+  return {avvio,MODULO,html,ridisegna,server:srv,
     vista:()=>html(), wireVista:()=>{ const b=$("tomo"); if(b){ wire(b); ridisegna(); } if(id&&!io) carica(); },
     attivo:()=>sito()&&!!srv()&&!!id&&id.ruolo==="studente"&&!!io&&io.legami.length>0,
     componi(o){ bozza.tipo=o.tipo||"frase"; bozze.comp=o.testo||""; bozza.rif=o.rif||null; stato=""; try{ TU.go("tomo"); }catch(e){} },

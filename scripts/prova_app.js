@@ -134,6 +134,10 @@ async page => {
       return v.length ? "violazioni: " + v.join(", ") : "";
     });
     if (ctx2) await ctx2.close();
+    await passo("Account: accesso in Dati e dispositivi", async () => {
+      await page.evaluate("TU.go('dati')"); await sleep(1200);
+      return await page.evaluate("!!document.getElementById('ct_acc')&&!!document.getElementById('ct_in')") ? "" : "modulo di accesso assente";
+    });
   }
 
   /* accessibilità (axe-core, regole WCAG 2 A e AA) sulle schermate principali, in chiaro e in scuro */

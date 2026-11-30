@@ -425,5 +425,8 @@ const MICHI=(function(){
   function go(s){ if(s==="oggi"||s==="mappa"){ page=s; cur=null; quiz=null; } else if(trova(s)){ cur=trova(s); passo=0; quiz=null; page="lez"; } }
   return {nav,wireNav,draw,go,valido:s=>valido(s)||!!(caricati()&&trova(s)),sub:()=>page==="lez"&&cur&&/^[a-z0-9]+$/.test(cur.id)?cur.id:page,
     prossima,apri,curricolo,
+    /* per l'admin: tutte le lezioni fatte e il kana maturo */
+    sblocca(){ const p=P(); tutte().forEach(l=>{ p.fatto[l.id]=p.fatto[l.id]||Date.now(); });
+      K().forEach(v=>{ if(!v.storico) p.kb[v.c]={b:5,t:oggi()+16}; }); salva(); },
     _giusta:()=>quiz&&quiz.qs[quiz.i]?quiz.qs[quiz.i].giusta:null};   /* per le prove automatiche */
 })();

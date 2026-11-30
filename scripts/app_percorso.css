@@ -79,3 +79,9 @@
 .mi-esito .bar{justify-content:center;gap:.6rem}
 .mi-bar{margin-top:1.2rem}
 .mi-next small{color:var(--ink-2)}
+.ct-scelta{border:1px solid var(--ai-soft);border-radius:14px;padding:.6rem .9rem;margin:.5rem 0}
+.ct-el{list-style:none;padding:0;margin:.2rem 0 .6rem;display:grid;gap:.3rem}
+.ct-el li{border:1px solid var(--line-2);border-radius:10px;padding:.45rem .7rem;background:var(--glass-2)}
+.ct-el small{color:var(--ink-3)}
+.ct-pw,.ct-nuovo{margin:.6rem 0;font-size:.9rem}
+.ct-pw summary,.ct-nuovo summary{cursor:pointer;color:var(--ink-2)}

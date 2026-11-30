@@ -170,6 +170,7 @@ const PL=(function(){
   /* ---------- dati e dispositivi ---------- */
   function viewDati(){
     let h='<section class="panel glass"><h1>Dati e dispositivi</h1><p class="kicker">dove stanno i tuoi progressi, e come portarli altrove</p>';
+    try{ h+=CONTO.vista(); }catch(e){}
     if(!OKU_SITO){
       h+='<p class="tie">Qui su claude.ai i progressi seguono già il tuo account Claude, e le funzioni con Claude sono già attive. '+
         'La sincronizzazione con GitHub e la chiave personale servono solo sul sito.</p>';
@@ -218,6 +219,7 @@ const PL=(function(){
   }
   function wireDati(){
     try{ OFFLINE.wire(); }catch(e){}
+    try{ CONTO.wire(); }catch(e){}
     const st=(id,t)=>{ const e=$(id); if(e) e.textContent=t; };
     if($("sy_go")) $("sy_go").onclick=async()=>{ const t=$("sy_tok").value.trim(); if(!t){ st("sy_st","Incolla prima il token."); return; }
       st("sy_st","Collego…"); try{ const who=await SYNC.connect(t); st("sy_st","Collegato come "+who); setView("tu"); }

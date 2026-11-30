@@ -18,6 +18,22 @@ Per provarlo con l'app: aprire Oku in locale (`python -m http.server 8765` dentr
 Le prove automatiche (`scripts/prova_app.py`) avviano da sole un server in memoria su una porta libera e simulano
 studente e amico in due browser.
 
+Per usare Oku sul PC con il server basta un doppio clic su `scripts\oku-locale.cmd`: avvia server e sito e apre
+il browser. Sul PC l'app usa da sola il server locale (`http://127.0.0.1:8787`).
+
+## Account
+
+```
+node server/oku-server.mjs crea-account --accesso EMAIL_O_NOME --nome "Nome" --ruolo admin|studente \
+     [--profilo profilo.json] [--sito http://127.0.0.1:8765/]
+node server/oku-server.mjs elenca-account
+```
+
+`crea-account` stampa un **link di attivazione** (14 giorni, una volta sola): chi lo apre sceglie la password, che il
+server conserva solo come impronta scrypt. `--profilo` è un JSON con i progressi di partenza (per esempio
+`{"prof":{"name":"…","lv":5}}`). L'admin, una volta dentro, ha tutto sbloccato e crea altri account da
+«Dati e dispositivi». Uscendo, i progressi restano nell'account e il browser torna pulito.
+
 ## Variabili
 
 | variabile | valore predefinito | a cosa serve |
@@ -51,3 +67,7 @@ Limiti: 2000 caratteri per messaggio, richieste limitate per minuto, inviti vali
 `GET /api/stato` · `POST /api/registra` · `GET|PATCH|DELETE /api/io` · `POST /api/inviti` ·
 `GET|POST /api/inviti/:codice` · `DELETE /api/legami/:id` · `GET|POST /api/legami/:id/voci` · `DELETE /api/voci/:id` ·
 `POST /api/voci/:id/risposte` · `GET /api/eventi` (Server-Sent Events, con la chiave nell'intestazione).
+
+Account: `GET /api/account/attivazione/:codice` · `POST /api/account/attiva` · `POST /api/account/accedi` ·
+`POST /api/account/esci` · `GET /api/account/io` · `POST /api/account/password` · `GET|PUT /api/account/progressi` ·
+`GET|POST /api/admin/account` (solo admin).
