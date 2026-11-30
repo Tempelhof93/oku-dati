@@ -60,6 +60,8 @@ async page => {
     ["Scorciatoia ?", "document.activeElement.blur();document.dispatchEvent(new KeyboardEvent('keydown',{key:'?',bubbles:true}))", 400, "(document.getElementById('uxKeys')&&!document.getElementById('uxKeys').hidden&&getComputedStyle(document.getElementById('uxKeys')).display!=='none')?'':'elenco non visibile'"],
     ["Scorciatoie: chiudi", "document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))", 300, "getComputedStyle(document.getElementById('uxKeys')).display==='none'?'':'elenco ancora aperto'"],
     ["道: Oggi", "MICHI.go('oggi');setView('michi')", 3000, "document.querySelector('.mi-next')&&document.querySelectorAll('.mi-u').length===9?'':'unità: '+document.querySelectorAll('.mi-u').length"],
+    ["Shiori: il messaggio di oggi", "MICHI.go('oggi');setView('michi')", 1500, "document.querySelector('.sh .sh-msg p')?'':'nessun messaggio'"],
+    ["Shiori: il bilancio", "document.querySelector('[data-sh=bil]').click()", 500, "/settimana/.test(document.getElementById('sh_msg').innerText)?'':'bilancio assente'"],
     ["道: lezione di kana", "MICHI.apri('h1')", 1500, "document.querySelectorAll('.mi-k').length===10&&location.hash==='#michi-h1'?'':'kana: '+document.querySelectorAll('.mi-k').length+' '+location.hash"],
     ["道: esercizio del kana", "document.querySelector('[data-mi=avanti]').click()", 800, "document.querySelectorAll('.mi-opts .opt').length===4?'':'opzioni: '+document.querySelectorAll('.mi-opts .opt').length"],
     ["道: risposta giusta", "(()=>{const g=MICHI._giusta();[...document.querySelectorAll('.mi-opts .opt')].find(b=>b.dataset.o===g).click();})()", 600, "/Giusto/.test((document.querySelector('.fb')||{}).textContent||'')?'':'riscontro mancante'"],

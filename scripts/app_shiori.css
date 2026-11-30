@@ -1,0 +1,30 @@
+
+/* ===================== 栞 Shiori ===================== */
+.sh{display:flex;gap:1rem;align-items:flex-start;border:1px solid var(--line-2);background:var(--glass-2);border-radius:16px;
+  padding:1rem 1.1rem .9rem;margin:.4rem 0 1rem}
+.sh-segno{width:3.6rem;height:3.6rem;flex:0 0 auto}
+.sh-c{fill:var(--ink);opacity:.92}
+.sh-n{fill:var(--ai);stroke:none}
+.sh-k{font-family:var(--mincho);font-size:28px;fill:var(--paper)}
+.sh-b{flex:1;min-width:0}
+.sh-nome{margin:0 0 .2rem;font-size:.95rem}
+.sh-nome b{font-size:1.15rem;margin-right:.2rem}
+.sh-nome small{color:var(--ink-3);font-size:.76rem;margin-left:.3rem}
+.sh-msg p{margin:.3rem 0;line-height:1.6;color:var(--ink);font-size:.95rem}
+.sh-msg .jp{font-family:var(--mincho);font-size:1.05rem}
+.sh-msg small{color:var(--ink-2)}
+.sh-chiusa{margin-top:.5rem!important}
+.sh-az{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:flex-end;margin-top:.5rem}
+.sh-chat{margin-top:.8rem;border-top:1px solid var(--line-2);padding-top:.6rem}
+.sh-log{max-height:22rem;overflow-y:auto;display:flex;flex-direction:column;gap:.45rem;padding:.2rem 0 .5rem}
+.sh-log p{margin:0;padding:.55rem .75rem;border-radius:12px;line-height:1.55;font-size:.93rem;white-space:pre-wrap;overflow-wrap:anywhere;max-width:90%}
+.sh-io{align-self:flex-end;background:color-mix(in srgb,var(--ai) 12%,var(--glass));color:var(--ink)}
+.sh-lei{align-self:flex-start;background:var(--glass);border:1px solid var(--line-2);color:var(--ink)}
+.sh-sp{margin:.2rem 0 .3rem}
+.sh-chat textarea{width:100%;box-sizing:border-box;font:inherit;font-size:.95rem;color:var(--ink);background:var(--glass);
+  border:1px solid var(--line);border-radius:12px;padding:.6rem .75rem;resize:vertical}
+.sh-chat textarea:focus{outline:none;border-color:var(--ai-soft)}
+.sh-perche{margin-left:.5rem;font-size:.82rem;padding:.2rem .7rem}
+.sh-out{margin:.5rem 0 0;font-size:.92rem;line-height:1.55;color:var(--ink);white-space:pre-wrap}
+.sh-out:not(:empty){border-left:2px solid var(--ai);padding:.2rem 0 .2rem .7rem}
+@media (max-width:30rem){.sh{flex-direction:column;gap:.4rem}.sh-segno{width:2.8rem;height:2.8rem}}

@@ -172,6 +172,7 @@ const MICHI=(function(){
     const fatte=Object.keys(p.fatto).length, tot=tutte().length;
     let h='<section class="panel glass mi"><h1>道 <small>il percorso</small></h1><p class="kicker">'+
       (fatte?fatte+" lezioni su "+tot+" · ":"")+'un passo al giorno: prima i ripassi, poi una lezione nuova</p>';
+    try{ h+=SHIORI.card(); }catch(e){}
     h+='<div class="mi-oggi">';
     if(kd.length) h+='<button class="mi-card" data-mi="ripkana"><small>Ripasso</small><b class="jp">かな</b><span>'+kd.length+
       ' kana da ripassare</span></button>';
@@ -353,13 +354,14 @@ const MICHI=(function(){
     return '<p class="mi-cont" aria-live="polite">'+(Q.i+1)+' di '+Q.qs.length+'</p>'+dom+'<div class="opts mi-opts">'+q.opts.map(o=>{
       const st=fatta?(o===q.giusta?" good":o===Q.risp?" bad":""):"";
       return '<button class="opt'+st+'" data-o="'+esc(o)+'"'+(fatta?" disabled":"")+'>'+(jpOpt?'<span class="jp" lang="ja">'+esc(o)+'</span>':esc(o))+'</button>'; }).join("")+'</div>'+
-      (fatta?'<div class="fb" role="status">'+(Q.risp===q.giusta?"Giusto.":"La risposta è "+esc(q.giusta)+".")+
+      (fatta?'<div class="fb" role="status">'+(Q.risp===q.giusta?"Giusto.":"La risposta è "+esc(q.giusta)+"."+(SHIORI.pronta()?' <button class="btn quiet sh-perche" data-mi="perche">Perché? Chiedi a Shiori</button><div class="sh-out" id="mi_sh"></div>':""))+
         (q.v&&q.v.oi?' <small>'+esc(q.v.c)+': '+esc(q.v.oi)+'</small>':"")+'</div><div class="bar"><span></span><button class="btn" id="mi_next">Avanti</button></div>':"");
   }
   function rispondi(o){
     const Q=quiz, q=Q.qs[Q.i]; if(!q||Q.risp!=null) return;
     Q.risp=o; const ok=o===q.giusta; if(ok) Q.ok++; else Q.sbagliate.push(q.v?q.v.c:q.c||q.b.k);
     if(q.v) segnaKana(q.v.c,ok);
+    try{ SHIORI.segna(q.v?q.v.c:(q.c||q.b.k),ok,q.v?"kana":"kanji"); }catch(e){}
     if(q.v) suono(q.v);
     salva(); draw();
   }
@@ -407,6 +409,10 @@ const MICHI=(function(){
       if(a==="rifai"){ quiz=null; return draw(); }
       if(a==="chiudi") return chiudi(b.dataset.ok==="1",+b.dataset.pct);
       if(a==="ripcarte") return setView("esercizi");
+      if(a==="perche"){ const q=quiz.qs[quiz.i]; b.disabled=true;
+        const dom={leggi:"come si legge il kana ",ascolto:"quale kana corrisponde al suono di ",kanji:"che cosa vuol dire il kanji ",
+          lettura:"come si legge la parola ",significato:"quale parola vuol dire "}[q.tipo]+(q.v?q.v.c:q.c||(q.tipo==="significato"?"«"+q.b.m+"»":q.b.k));
+        return SHIORI.perche({domanda:dom,giusta:q.giusta,data:quiz.risp},$("mi_sh")); }
       if(a==="ripkana"){ cur={id:"ripkana",t:"Ripasso dei kana",tipo:"ripkana",u:{id:"r",n:"〇",t:"Ripasso",lez:[{id:"ripkana"}]}}; passo=0; quiz=null; page="lez"; return setView("michi"); }
       if(a==="salto"){ cur={id:"salto",t:"Verifica del kana",tipo:"salto",u:{id:"s",n:"〇",t:"Il kana",lez:[{id:"salto"}]}}; passo=0; quiz=null; page="lez"; return setView("michi"); }
       if(a==="volume"){ try{ VO.go(cur.vol); }catch(e){} return setView("leggere"); }
@@ -420,11 +426,12 @@ const MICHI=(function(){
       box.innerHTML=v.t.map(P0=>'<svg class="dz-sv" viewBox="0 0 109 109" role="img" aria-label="Ordine dei tratti di '+esc(v.c)+'">'+
         P0.map(d=>'<path class="gh" d="'+esc(d)+'"/>').join("")+P0.map((d,i)=>'<path d="'+esc(d)+'" style="animation-delay:'+(i*.55).toFixed(2)+'s"/>').join("")+'</svg>').join(""); });
     try{ KJWIRE(app); }catch(e){}
+    try{ SHIORI.wire(app.querySelector(".sh")); }catch(e){}
   }
   const valido=s=>s==="oggi"||s==="mappa";
   function go(s){ if(s==="oggi"||s==="mappa"){ page=s; cur=null; quiz=null; } else if(trova(s)){ cur=trova(s); passo=0; quiz=null; page="lez"; } }
   return {nav,wireNav,draw,go,valido:s=>valido(s)||!!(caricati()&&trova(s)),sub:()=>page==="lez"&&cur&&/^[a-z0-9]+$/.test(cur.id)?cur.id:page,
-    prossima,apri,curricolo,
+    prossima,apri,curricolo,corrente:()=>page==="lez"&&cur&&cur.u&&/^u/.test(cur.u.id)?cur:null,
     /* per l'admin: tutte le lezioni fatte e il kana maturo */
     sblocca(){ const p=P(); tutte().forEach(l=>{ p.fatto[l.id]=p.fatto[l.id]||Date.now(); });
       K().forEach(v=>{ if(!v.storico) p.kb[v.c]={b:5,t:oggi()+16}; }); salva(); },
