@@ -118,7 +118,10 @@ const DZ=(function(){
   /* la glossa italiana: quella del record o, per l'N5, quella già scritta nel banco di Oku */
   let bankM=null;
   const itOf=w=>{ if(!bankM){ bankM={}; try{ BANK.forEach(b=>{ if(!bankM[b.k]) bankM[b.k]=b.m; }); }catch(e){} }
-    return w.m||SC.glossa(w.k,w.r)||bankM[w.k]||""; };   /* la glossa: dei dati, dello Scrittoio, del banco N5 */
+    return w.m||SC.glossa(w.k,w.r)||bankM[w.k]||w.mb||""; };   /* la glossa: dei dati, dello Scrittoio, del banco N5, poi la bozza */
+  /* la glossa viene da una bozza di Claude (nessuna glossa dell'autore per questa parola) */
+  const bozza=w=>!!w.mb&&!(w.m||SC.glossa(w.k,w.r)||bankM[w.k]);
+  const BZ='<i class="dz-bz" title="glossa in bozza, scritta da Claude: da rivedere nello Scrittoio">bozza</i>';
   const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z"/>'+
     '<path d="M15.8 9.1a4 4 0 0 1 0 5.8"/><path d="M18.4 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>';
   function ruby(w){
@@ -153,7 +156,7 @@ const DZ=(function(){
     const it=itOf(w);
     return '<button class="dz-row'+(open===i?" on":"")+'" data-i="'+i+'"><span class="dz-k">'+esc(w.k)+'</span>'+
       '<span class="dz-r">'+(w.k!==w.r?esc(w.r):"")+'</span><span class="dz-m">'+
-      (it?esc(it):EN_OK()?enTag+esc((w.e||"").split("; ").slice(0,3).join("; ")):"")+'</span></button>';
+      (it?esc(it)+(bozza(w)?' '+BZ:""):EN_OK()?enTag+esc((w.e||"").split("; ").slice(0,3).join("; ")):"")+'</span></button>';
   }
   function fonte(e){
     const m=/^tatoeba:(\d+)/.exec(e[4]||"");
@@ -167,7 +170,7 @@ const DZ=(function(){
       '<div class="dz-head"><span class="dz-big jp">'+ruby(w)+'</span>'+
       '<button class="spk" data-play="1" aria-label="Ascolta '+esc(w.k)+'" title="Ascolta">'+SPK+'</button></div>'+
       (w.a!=null?tono(w.r,w.a):'<p class="dz-s">accento: non presente nelle fonti</p>')+
-      '<p class="dz-gl">'+(it?esc(it):(EN_OK()?enTag+esc(w.e||"")+" ":"")+'<small class="dz-s">· glossa italiana da scrivere</small>')+'</p>'+
+      '<p class="dz-gl">'+(it?esc(it)+(bozza(w)?' '+BZ+(EN_OK()&&w.e?' <small class="dz-s">'+enTag+esc(w.e)+'</small>':""):""):(EN_OK()?enTag+esc(w.e||"")+" ":"")+'<small class="dz-s">· glossa italiana da scrivere</small>')+'</p>'+
       (w.s?'<p class="dz-s">fuori dalle liste JLPT · livello stimato dal kanji più difficile</p>':"")+
       (kj.length?'<div class="dz-kjs">'+kj.map(KJROW).join("")+'</div>':"")+
       (ex.length?'<div class="dz-ex">'+ex.map(e=>'<p><span class="dz-ja">'+esc(e[0])+'</span>'+
@@ -361,6 +364,7 @@ CSS = r"""
 .dz-k{font-family:var(--mincho);font-size:1.2rem;transition:color .2s}
 .dz-r{font-family:var(--mincho);font-size:.84rem;color:var(--ink-3)}
 .dz-m{font-size:.88rem;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.dz-bz{font-style:normal;font-size:.62rem;color:var(--ink-2);border:1px dashed var(--line);border-radius:4px;padding:0 .25rem;margin-left:.25rem;vertical-align:.1em}
 .dz-en{font-style:normal;font-size:.64rem;color:var(--ink-3);border:1px solid var(--line-2);border-radius:4px;
   padding:0 .25rem;margin-right:.15rem;vertical-align:.1em}
 .dz-card{border:1px solid var(--line-2);background:var(--glass-2);border-radius:13px;padding:.85rem .95rem;

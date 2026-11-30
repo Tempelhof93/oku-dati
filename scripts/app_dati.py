@@ -25,6 +25,9 @@ from copertura import js_object  # noqa: E402
 from vocabolario import EST, EST_LIVELLI, est_file, records, waller  # noqa: E402
 import glosse  # noqa: E402
 GL = glosse.load()
+# le bozze di Claude (glosse/bozze-claude.json): solo dove manca una glossa dell'autore, in un campo a parte (mb)
+_bp = Path(__file__).resolve().parents[1] / "glosse" / "bozze-claude.json"
+BOZZE = json.loads(_bp.read_text(encoding="utf-8")) if _bp.exists() else {"parole": {}, "kanji": {}}
 
 ROOT = Path(__file__).resolve().parents[1]
 D = ROOT / "data"
@@ -145,6 +148,8 @@ def main():
             rec = {"k": k, "r": r}
             if m:
                 rec["m"] = m
+            elif BOZZE.get("parole", {}).get(kr):
+                rec["mb"] = BOZZE["parole"][kr]
             if en:
                 rec["e"] = en
             fs = furi_str(furi.get(kr))

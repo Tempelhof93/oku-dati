@@ -43,8 +43,9 @@ const SC=(function(){
         esc((KJ[c]&&KJ[c][1])||K[c].en||"")+(K[c].on?" · "+esc(K[c].on):"")+(K[c].kun?" · "+esc(K[c].kun):"")+'</p>').join("")+
       (ex.length?'<div class="dz-ex">'+ex.map(e=>'<p><span class="dz-ja">'+esc(e[0])+'</span>'+(e[1]?'<br><span class="dz-tr">'+
         (e[2]==="en"?enTag:"")+esc(e[1])+'</span>':"")+'</p>').join("")+'</div>':"")+
+      (w.mb&&!glossa(w.k,w.r)?'<p class="pm">Bozza di Claude già nel campo: confermala con Invio, oppure correggila.</p>':"")+
       '<div class="tfield sc-in"><input id="sc_m" autocomplete="off" placeholder="la tua glossa italiana" value="'+
-      esc(glossa(w.k,w.r))+'"></div>'+
+      esc(glossa(w.k,w.r)||w.mb||"")+'"></div>'+
       '<div class="bar"><span><button class="btn quiet" id="sc_prev">Correggi l\'ultima</button> '+
       '<button class="btn quiet" id="sc_skip">Salta</button></span><button class="btn" id="sc_save">Salva e avanti<span class="sc-enter"> ↵</span></button></div></div>';
     const recenti=Object.entries(S().p).filter(([,v])=>v&&v.m).sort((a,b)=>b[1].t-a[1].t).slice(0,8);
