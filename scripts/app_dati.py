@@ -76,6 +76,8 @@ def main():
                "kun": "、".join(m.get("kun", [])), "tr": m.get("tratti")}
         if m.get("st"):
             rec["st"] = 1
+        if not rec["it"] and BOZZE.get("kanji", {}).get(k):   # bozza di Claude, marcata: vince sempre la glossa di Giorgio
+            rec["itb"] = BOZZE["kanji"][k]
         if k in comp:
             rec["c"] = comp[k]
         if k in orig:
@@ -86,7 +88,7 @@ def main():
         K[k] = rec
     # all'apertura serve solo ciò che entra in KJ/COMP (livello, glossa, componenti); letture, tratti e origine
     # si caricano con il dizionario o lo Scrittoio (kanji-det.js), e si fondono negli stessi oggetti
-    BASE = ("lv", "it", "en", "c", "st")
+    BASE = ("lv", "it", "itb", "en", "c", "st")
     core = {k: {f: v for f, v in r.items() if f in BASE} for k, r in K.items()}
     det = {k: {f: v for f, v in r.items() if f not in BASE} for k, r in K.items()}
     w(OUT / "kanji.js", "/* Oku — kanji di tutti i livelli, parte essenziale (scripts/app_dati.py). Fonti: KANJIDIC2, "

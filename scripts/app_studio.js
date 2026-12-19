@@ -68,6 +68,7 @@ function KJROW(c){
   const gl=(typeof KJ!=="undefined"&&KJ[c]&&KJ[c][1])||o.en||"";
   return '<div class="dz-kj"><b class="jp">'+c+'</b><span><small>N'+o.lv+(o.st?" stimato":"")+
     (o.on?" · "+esc(o.on)+ROMA.tag(o.on):"")+(o.kun?" · "+esc(o.kun)+ROMA.tag(o.kun):"")+'</small><br>'+esc(gl)+
+    (typeof KJ!=="undefined"&&KJ[c]&&KJ[c][3]?' <i class="dz-bz" title="glossa in bozza, scritta da Claude: da rivedere nello Scrittoio">bozza</i>':"")+
     (o.o?'<br><small class="dz-o">字源'+(o.ot?" "+esc(o.ot):"")+": "+esc(o.o.split("\n")[0].slice(0,150))+'</small>'
       :o.oe?'<br><small class="dz-o">字源 <i class="dz-en">en</i> '+esc(o.oe.split("\n")[0].slice(0,170))+'</small>':"")+
     '</span><span class="dz-strk"><button class="cbtn" data-tr="'+c+'" data-f="'+(o.st?"estensione":"n"+o.lv)+

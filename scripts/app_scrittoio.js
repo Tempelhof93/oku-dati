@@ -7,7 +7,7 @@ const SC=(function(){
     ["p","k","ac","rv"].forEach(x=>{ if(!d.sc[x]||typeof d.sc[x]!=="object") d.sc[x]={}; }); return d.sc; };
   const glossa=(k,r)=>{ const v=S().p[k+"|"+r]; return (v&&v.m)||""; };
   /* le glosse dei kanji scritte qui valgono subito in tutta l'app */
-  function applyKJ(){ try{ Object.entries(S().k).forEach(([k,v])=>{ if(KJ[k]&&v&&v.m) KJ[k][1]=v.m; }); }catch(e){} }
+  function applyKJ(){ try{ Object.entries(S().k).forEach(([k,v])=>{ if(KJ[k]&&v&&v.m){ KJ[k][1]=v.m; KJ[k][3]=0; } }); }catch(e){} }
   const GRUPPI=[["n4","N4"],["n3","N3"],["n2","N2"],["n1","N1"],["est-n5","est. N5"],["est-n4","est. N4"],
     ["est-n3","est. N3"],["est-n2","est. N2"],["est-n1","est. N1"]];
   const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z"/>'+
@@ -70,13 +70,14 @@ const SC=(function(){
   }
 
   /* ---- glosse dei kanji ---- */
+  /* in coda: i kanji senza la glossa di Giorgio, comprese le bozze di Claude da confermare */
   const codaKanji=()=>Object.entries(window.OKU_KANJI||{}).filter(([k,o])=>o.lv===klv&&!o.it&&
-    !(S().k[k]&&S().k[k].m)&&!(KJ[k]&&KJ[k][1]&&!/^en: /.test(KJ[k][1])));
+    !(S().k[k]&&S().k[k].m)&&!(KJ[k]&&KJ[k][1]&&!/^en: /.test(KJ[k][1])&&!KJ[k][3]));
   function vKanji(){
     if(!OKU_LOADED["kanji-det"]) wait("kanji-det");
     const coda=codaKanji();
     let h='<div class="rail" id="sc_kl">'+[4,3,2,1].map(n=>'<button class="pill" data-l="'+n+'" aria-pressed="'+
-      (n===klv)+'">N'+n+'</button>').join("")+'</div><p class="pm">N'+klv+' · '+coda.length+' kanji senza glossa italiana</p>';
+      (n===klv)+'">N'+n+'</button>').join("")+'</div><p class="pm">N'+klv+' · '+coda.length+' kanji da scrivere o da rivedere (bozze)</p>';
     if(!coda.length) return h+'<p class="tie">Tutti i kanji di questo livello hanno la glossa.</p>';
     if(kidx>=coda.length) kidx=0;
     const [k,o]=coda[kidx];
@@ -85,7 +86,8 @@ const SC=(function(){
       (o.c?'<p class="dz-s">componenti: <span class="jp">'+o.c.map(esc).join(" ")+'</span></p>':"")+
       (o.o?'<p class="dz-s">字源 '+esc(o.ot||"")+": "+esc(o.o.slice(0,220))+'</p>'
         :o.oe?'<p class="dz-s">字源 '+enTag+esc(o.oe.slice(0,220))+'</p>':"")+
-      '<div class="tfield sc-in"><input id="sc_k" autocomplete="off" placeholder="glossa italiana del kanji"></div>'+
+      (o.itb?'<p class="pm">Bozza di Claude già nel campo: confermala con Invio, oppure correggila.</p>':"")+
+      '<div class="tfield sc-in"><input id="sc_k" autocomplete="off" placeholder="glossa italiana del kanji" value="'+esc(o.itb||"")+'"></div>'+
       '<div class="bar"><button class="btn quiet" id="sc_kskip">Salta</button><button class="btn" id="sc_ksave">Salva e avanti<span class="sc-enter"> ↵</span></button></div></div>';
   }
   function wKanji(){

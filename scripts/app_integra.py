@@ -90,7 +90,8 @@ KANJI_MERGE = r"""
    Le scomposizioni nuove vengono da KRADFILE; quelle già scritte in Oku non si toccano. */
 if(window.OKU_KANJI){
   Object.entries(OKU_KANJI).forEach(([k,o])=>{
-    if(!KJ[k]) KJ[k]=[0,o.it||(o.en?"en: "+o.en:""),o.lv];
+    if(!KJ[k]) KJ[k]=[0,o.it||o.itb||(o.en?"en: "+o.en:""),o.lv,!o.it&&o.itb?1:0];
+    else if(o.itb&&(!KJ[k][1]||/^en: /.test(KJ[k][1]))){ KJ[k][1]=o.itb; KJ[k][3]=1; }   /* KJ[k][3]=1: bozza di Claude */
     if(o.c&&!COMP[k]) COMP[k]=o.c.filter(p=>p!==k);
   });
 }
