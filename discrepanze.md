@@ -1,6 +1,6 @@
 # Discrepanze con la controprova
 
-Generato da `scripts/build.py` il 2026-12-19. Ogni divergenza è risolta tornando al file originale (KANJIDIC2, KRADFILE, JMdict, accents.txt), mai dando ragione all'aggregato. Le note sulle cause sono in fondo.
+Generato da `scripts/build.py` il 2026-12-24. Ogni divergenza è risolta tornando al file originale (KANJIDIC2, KRADFILE, JMdict, accents.txt), mai dando ragione all'aggregato. Le note sulle cause sono in fondo.
 
 
 ## Waller ↔ JMdict (10)

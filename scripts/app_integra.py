@@ -528,6 +528,21 @@ PATCHES = [
      '        const ys=[Math.min(L.y,H-h-2)]; if(L.y2!=null) ys.push(Math.max(L.y2,h+2));\n'
      '        let y=ys.find(v=>!lab(v)&&!disc(v)); if(y==null) y=ys.find(v=>!lab(v)); if(y==null) continue;\n'),
     ('      ctx.globalAlpha=1; LBL.length=0;\n', '      ctx.globalAlpha=1; LBL.length=0; OBS.length=0;\n'),
+    # cambio di tema senza lampo finale: la macchia d'inchiostro finisce coprendo tutto lo schermo
+    # (prima gli angoli restavano a metà e scattavano alla chiusura) e resta ferma sull'ultimo fotogramma
+    ('    const kf=[{maskSize:sizeAt(0),maskPosition:posAt(0),\n'
+     '               WebkitMaskSize:sizeAt(0),WebkitMaskPosition:posAt(0)},\n'
+     '              {maskSize:sizeAt(far),maskPosition:posAt(far),\n'
+     '               WebkitMaskSize:sizeAt(far),WebkitMaskPosition:posAt(far)}];\n'
+     '    try{\n'
+     '      root.animate(kf,{duration:DUR,easing:"cubic-bezier(.22,.7,.26,1)",\n'
+     '        pseudoElement:"::view-transition-new(root)"});',
+     '    const fr=(s,o)=>({offset:o,maskSize:sizeAt(s),maskPosition:posAt(s),WebkitMaskSize:sizeAt(s),WebkitMaskPosition:posAt(s)});\n'
+     '    /* l\'ultimo lobo più piccolo deve avere la parte piena oltre l\'angolo più lontano */\n'
+     '    const kf=[fr(0,0),fr(far,.8),fr(far*3.4+200,1)];\n'
+     '    try{\n'
+     '      root.animate(kf,{duration:DUR,easing:"cubic-bezier(.22,.7,.26,1)",fill:"forwards",\n'
+     '        pseudoElement:"::view-transition-new(root)"});'),
 ]
 
 
