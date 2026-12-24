@@ -27,7 +27,10 @@ il browser. Sul PC l'app usa da sola il server locale (`http://127.0.0.1:8787`).
 node server/oku-server.mjs crea-account --accesso EMAIL_O_NOME --nome "Nome" --ruolo admin|studente \
      [--profilo profilo.json] [--sito http://127.0.0.1:8765/]
 node server/oku-server.mjs elenca-account
+node server/oku-server.mjs nuovo-link --accesso EMAIL_O_NOME [--sito http://127.0.0.1:8765/]
 ```
+
+`nuovo-link` serve quando il link è scaduto o la password è dimenticata: i progressi restano.
 
 `crea-account` stampa un **link di attivazione** (14 giorni, una volta sola): chi lo apre sceglie la password, che il
 server conserva solo come impronta scrypt. `--profilo` è un JSON con i progressi di partenza (per esempio
@@ -41,6 +44,7 @@ server conserva solo come impronta scrypt. `--profilo` è un JSON con i progress
 | `OKU_PORTA` (o `PORT`) | `8787` | la porta |
 | `OKU_DB` | `server/dati/oku.sqlite` | il file del database (`:memory:` per le prove) |
 | `OKU_ORIGINI` | `https://tempelhof93.github.io,http://127.0.0.1:8765,http://localhost:8765` | le pagine che possono usarlo (CORS) |
+| `OKU_PROXY` | spenta | `1` solo dietro un proxy che scrive `X-Forwarded-For` (serve ai limiti per indirizzo) |
 
 Serve Node 22.13 o più recente (per `node:sqlite`).
 

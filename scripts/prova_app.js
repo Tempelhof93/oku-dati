@@ -68,6 +68,8 @@ async page => {
     ["道: lezione di kanji", "MICHI.apri('v1l1')", 1500, "document.querySelectorAll('.mi-passi li').length===5?'':'passi: '+document.querySelectorAll('.mi-passi li').length"],
     ["道: i kanji della lezione", "document.querySelector('[data-mi=avanti]').click()", 1200, "document.querySelectorAll('.dz-kj').length===6?'':'kanji: '+document.querySelectorAll('.dz-kj').length"],
     ["道: verifica per saltare il kana", "MICHI.go('oggi');setView('michi');setTimeout(()=>document.querySelector('[data-mi=salto]').click(),400)", 1500, "document.querySelectorAll('.mi-opts .opt').length===4?'':'nessuna domanda'"],
+    ["道: parole in katakana con la glossa italiana", "MICHI.apri('k5');document.querySelector('[data-mi=avanti]').click();setTimeout(()=>{for(let n=0;n<40;n++){const b=[...document.querySelectorAll('.mi-opts .opt')];if(!b.length)break;b.find(x=>x.dataset.o===MICHI._giusta()).click();document.getElementById('mi_next').click();}document.querySelector('[data-mi=chiudi]').click();},200)", 2000, "document.querySelectorAll('.mi-p').length&&!document.querySelector('.mi-p .dz-en')&&document.querySelector('.mi-p .dz-bz')?'':'parole: '+document.querySelectorAll('.mi-p').length+', in inglese: '+document.querySelectorAll('.mi-p .dz-en').length"],
+    ["Ricerca unica: in italiano", "DZ.go({mode:'consulta',q:'',all:true});setView('jisho')", 5000, "(()=>{const r=CERCA.find('sicurezza').filter(x=>x.g==='Parole');return r.some(x=>x.t==='安全'&&/bozza/.test(x.d))?'':'risultati: '+r.map(x=>x.t+' '+x.d).join(' | ');})()"],
     ["Guida: 16 passi", "TOUR.start()", 800, "/di 16/.test(document.getElementById('tourStep').innerText)?'':document.getElementById('tourStep').innerText"],
   ];
   for (const [nome, azione, attesa, verifica] of passi) {
@@ -140,6 +142,46 @@ async page => {
       await page.evaluate("TU.go('dati')"); await sleep(1200);
       return await page.evaluate("!!document.getElementById('ct_acc')&&!!document.getElementById('ct_in')") ? "" : "modulo di accesso assente";
     });
+    /* l'account di prova: i progressi non si perdono né uscendo a server spento né accedendo con glosse già scritte */
+    if ("__CODICE__") {
+      const ctx3 = await page.context().browser().newContext(), q = await ctx3.newPage();
+      q.on("pageerror", e => out.errori.push("account: " + e.message));
+      await passo("Account: attivazione", async () => {
+        await q.goto("__URL__"); await q.evaluate(() => { localStorage.setItem("n5_tour", "off"); localStorage.setItem("oku_server", "__SERVER__"); });
+        await q.goto("__URL__#attiva-__CODICE__"); await q.reload(); await sleep(2000);
+        await q.fill("#ct_pw", "provaprova1"); await q.fill("#ct_pw2", "provaprova1"); await q.click("#ct_att"); await sleep(1500);
+        return await q.evaluate("!!CONTO.io()") ? "" : "non è entrato: " + await q.evaluate("CONTO.stato()");
+      });
+      await passo("Account: uscendo a server spento non si perde niente", async () => {
+        await q.route("**/api/**", r => r.abort());
+        await q.evaluate(() => { const d = ST.d(); d.prof = {name: "Prova", lv: 5}; ST.save(); TU.go("dati"); }); await sleep(500);
+        await q.click("#ct_out"); await sleep(1200);
+        const r = await q.evaluate("(ST.d().prof||{}).name==='Prova'&&!!CONTO.io()&&/Non sei uscito/.test(document.getElementById('ct_st').textContent)");
+        await q.unroute("**/api/**"); return r ? "" : "progressi: " + await q.evaluate("JSON.stringify(ST.d().prof)");
+      });
+      await passo("Account: poi si esce, e il browser torna pulito", async () => {
+        await q.click("#ct_out"); await sleep(1500);
+        return await q.evaluate("!CONTO.io()&&!(ST.d().prof||{}).name") ? "" : "ancora dentro: " + await q.evaluate("CONTO.stato()");
+      });
+      await passo("Account: accedendo con glosse sul dispositivo, chiede", async () => {
+        await q.evaluate(() => { ST.d().sc = {p: {"安全|あんぜん": {m: "sicurezza", t: 1}}, k: {}, ac: {}, rv: {}}; ST.save(); TU.go("dati"); }); await sleep(600);
+        await q.fill("#ct_acc", "prova"); await q.fill("#ct_pw", "provaprova1"); await q.click("#ct_in"); await sleep(1500);
+        return await q.evaluate("Object.keys(ST.d().sc.p).length===1&&!!document.getElementById('ct_tieni_qui')") ? "" : "glosse: " + await q.evaluate("JSON.stringify(ST.d().sc)");
+      });
+      await passo("Account: con più di 64 KB la chiusura non segna «salvato» per sbaglio", async () => {
+        await q.click("#ct_tieni_qui"); await sleep(1200);
+        await q.route("**/api/account/progressi", r => r.abort());
+        const r = await q.evaluate(async () => { ST.d().note = {x: "あ".repeat(40000)}; ST.save();
+          Object.defineProperty(document, "visibilityState", {value: "hidden", configurable: true}); dispatchEvent(new Event("visibilitychange"));
+          await new Promise(f => setTimeout(f, 800)); delete document.visibilityState; return !!localStorage.getItem("oku_conto_sporco"); });
+        await q.unroute("**/api/account/progressi"); return r ? "" : "segnato come salvato";
+      });
+      await passo("Account: alla riapertura si salva da sé", async () => {
+        await q.reload(); await sleep(2500);
+        return await q.evaluate("!localStorage.getItem('oku_conto_sporco')&&(ST.d().note.x||'').length===40000&&!document.getElementById('ct_tieni_qui')") ? "" : "ancora da salvare";
+      });
+      await ctx3.close();
+    }
   }
 
   /* accessibilità (axe-core, regole WCAG 2 A e AA) sulle schermate principali, in chiaro e in scuro */

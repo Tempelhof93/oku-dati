@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 S = ROOT / "scripts"
-FIRMA = "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+FIRMA = "\n\nCo-Authored-By: Claude Code <noreply@anthropic.com>"
 
 
 def run(cmd: list[str], cwd: Path) -> str:
@@ -41,6 +41,21 @@ def push(repo: Path, msg: str) -> None:
     print(f"  {repo.name}: pubblicato ({run(['git', 'log', '--oneline', '-1'], repo).strip()})")
 
 
+def sito() -> None:
+    """Il sito risponde davvero? Con il repository privato GitHub Pages è spento, e il push da solo non lo dice."""
+    import urllib.error
+    import urllib.request
+    url = "https://tempelhof93.github.io/oku/"
+    try:
+        with urllib.request.urlopen(url, timeout=15) as r:
+            print(f"Sito: {url} risponde ({r.status}); la versione nuova arriva in un paio di minuti")
+    except urllib.error.HTTPError as e:
+        print(f"ATTENZIONE: il codice è su GitHub, ma il sito NON è online ({url} risponde {e.code}). "
+              "Repository privato o GitHub Pages spento.")
+    except OSError as e:
+        print(f"Sito non controllato (rete): {e}")
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     msg = args[0] if args else "Aggiornamento dei dati e dell'app"
@@ -54,14 +69,14 @@ def main():
         subprocess.run([sys.executable, "-I", "-X", "utf8", str(S / s), *args], cwd=ROOT, check=True)
     if "--senza-prove" not in sys.argv:   # se l'app è rotta, non va online
         print("### prova_app.py")
-        r = subprocess.run([sys.executable, "-I", "-X", "utf8", str(S / "prova_app.py"), "--solo-passi"], cwd=ROOT)
+        r = subprocess.run([sys.executable, "-I", "-X", "utf8", str(S / "prova_app.py")], cwd=ROOT)   # anche l'accessibilità
         if r.returncode:
             sys.exit("Prova non superata: niente pubblicazione. Dettagli in work/test/rapporto.md")
     print("### GitHub")
     push(ROOT / "app", msg)
     if "--solo-app" not in sys.argv:
         push(ROOT, msg)
-    print("Sito: https://tempelhof93.github.io/oku/ (GitHub Pages si aggiorna in un paio di minuti)")
+    sito()
 
 
 if __name__ == "__main__":

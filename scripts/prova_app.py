@@ -13,10 +13,12 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -47,17 +49,24 @@ def main():
     port = free_port()
     srv = subprocess.Popen([sys.executable, "-I", "-m", "http.server", str(port), "--bind", "127.0.0.1",
                             "--directory", str(ROOT / "app")], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    # il server del 文通, in memoria: nasce e muore con la prova
+    # il server (文通 e account): nasce e muore con la prova
     sport = free_port()
     node = shutil.which("node")
-    tomo = subprocess.Popen([node, str(ROOT / "server" / "oku-server.mjs")], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                            env={**os.environ, "OKU_DB": ":memory:", "OKU_PORTA": str(sport),
-                                 "OKU_ORIGINI": f"http://127.0.0.1:{port}"}) if node else None
+    tmp = tempfile.mkdtemp(prefix="oku-prova-")     # un database usa e getta, con un account da attivare
+    env = {**os.environ, "OKU_DB": str(Path(tmp) / "prova.sqlite"), "OKU_PORTA": str(sport), "OKU_ORIGINI": f"http://127.0.0.1:{port}"}
+    codice, tomo = "", None
+    if node:
+        srvjs = str(ROOT / "server" / "oku-server.mjs")
+        c = subprocess.run([node, srvjs, "crea-account", "--accesso", "prova", "--nome", "Prova"], env=env,
+                           capture_output=True, text=True, encoding="utf-8")
+        m = re.search(r"#attiva-(\w+)", c.stdout)
+        codice = m.group(1) if m else ""
+        tomo = subprocess.Popen([node, srvjs], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
     try:
         time.sleep(1.5)
         code = (ROOT / "scripts" / "prova_app.js").read_text(encoding="utf-8")
         code = code.replace("__URL__", f"http://127.0.0.1:{port}/index.html").replace("__AXE__", axe.as_posix())
-        code = code.replace("__SERVER__", f"http://127.0.0.1:{sport}" if tomo else "")
+        code = code.replace("__SERVER__", f"http://127.0.0.1:{sport}" if tomo else "").replace("__CODICE__", codice)
         if "--solo-passi" in sys.argv or not axe.exists():
             code = code.replace("for (const tema of [\"light\", \"dark\"])", "for (const tema of [])")
             code = code.replace('await page.addScriptTag({path: "' + axe.as_posix() + '"});', "")
@@ -70,6 +79,8 @@ def main():
         srv.terminate()
         if tomo:
             tomo.terminate()
+            tomo.wait(timeout=10)
+        shutil.rmtree(tmp, ignore_errors=True)
     start = raw.find('"{\\"errori')
     if start < 0:
         start = raw.find("{\"errori")

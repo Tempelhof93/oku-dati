@@ -244,7 +244,7 @@ const DZ=(function(){
     if(qz.done){
       const it=itOf(w);
       h+='<div class="fb"><b class="jp">'+ruby(w)+'</b> '+(w.a!=null?tono(w.r,w.a):"")+'<br>'+
-        (it?esc(it):enTag+esc(w.e||""))+(qz.done.ok?"":'<br><small>Torna presto: la parola riparte dalla prima scatola.</small>')+'</div>'+
+        (it?esc(it)+(bozza(w)?' '+BZ:""):enTag+esc(w.e||""))+(qz.done.ok?"":'<br><small>Torna presto: la parola riparte dalla prima scatola.</small>')+'</div>'+
         '<div class="bar"><button class="btn quiet" id="dz_play">Riascolta</button><button class="btn" id="dz_next">Avanti</button></div>';
     }
     h+='<p class="foot">Le parole sbagliate tornano subito, quelle giuste sempre più di rado. Una parola è consolidata '+
@@ -348,7 +348,7 @@ const DZ=(function(){
       Promise.all(groups().map(([g])=>load(g).catch(()=>null))).then(draw); };
     try{ linkAll(app); }catch(e){}
   }
-  return {start,nav,wireNav,draw,go,tono,sub:()=>mode==="esercizio"?qkind:mode};
+  return {start,nav,wireNav,draw,go,tono,glossa:itOf,bozza,BZ,sub:()=>mode==="esercizio"?qkind:mode};
 })();
 
 """
@@ -543,6 +543,25 @@ PATCHES = [
      '    try{\n'
      '      root.animate(kf,{duration:DUR,easing:"cubic-bezier(.22,.7,.26,1)",fill:"forwards",\n'
      '        pseudoElement:"::view-transition-new(root)"});'),
+    # fra la copia di questo browser e quella online vince la più recente (prima: quella con più risposte, e il
+    # percorso, il dizionario e lo Scrittoio non contano come risposte)
+    ('  function save(){ stamp++; localSoon(); dirty=true;', '  function save(){ stamp++; data.updated=Date.now(); localSoon(); dirty=true;'),
+    ('    try{ await db.doc("progress/main").set(Object.assign({},data,{updated:Date.now()})); }catch(e){}\n',
+     '    try{ await db.doc("progress/main").set(Object.assign({},data,{updated:data.updated||Date.now()})); }\n'
+     '    catch(e){ dirty=true; saving=false; return; }   /* si riprova alla prossima modifica o alla prossima apertura */\n'),
+    ('        /* il più avanzato dei due vince, sul totale delle risposte */\n'
+     '        if((remote.total||0)>=(data.total||0)){',
+     '        /* vince la più recente; senza data (copie vecchie), quella con più risposte */\n'
+     '        const la=remote.updated||0;\n'
+     '        if(BASE&&la&&la<=BASE){ if(la<BASE||dirty){ dirty=true; flush(); } }\n'
+     '        else if(BASE&&la||(remote.total||0)>=(data.total||0)){'),
+    # la data della copia locale all'apertura: quello che si salva mentre la copia online arriva non la rende «più recente»
+    ('  function local(){ try{ localStorage.setItem("n5ex3",JSON.stringify(data)); }catch(e){} }',
+     '  const BASE=data.updated||0;\n  function local(){ try{ localStorage.setItem("n5ex3",JSON.stringify(data)); }catch(e){} }'),
+    ('replace(o){ data=norm(o); local();', 'replace(o){ data=norm(o); data.updated=Date.now(); local();'),
+    # il fondo del tema anche sulla radice: su claude.ai la pagina è avvolta in un fondo bianco che altrimenti traspare
+    ('html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 4.5rem);height:100%}',
+     'html{background:var(--paper);scroll-padding-top:calc(env(safe-area-inset-top,0px) + 4.5rem);height:100%}'),
 ]
 
 

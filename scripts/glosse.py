@@ -103,6 +103,9 @@ def main():
         return
     data = o.get("data", o)
     n = merge(G, data.get("sc") or {})
+    if STORE.exists() and not any(n.values()):     # niente di nuovo: il file non si tocca
+        print(f"nessuna glossa nuova · archivio: {stato(G)}")
+        return
     G["aggiornato"] = datetime.now().isoformat(timespec="seconds")
     STORE.parent.mkdir(exist_ok=True)
     STORE.write_text(json.dumps(G, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")

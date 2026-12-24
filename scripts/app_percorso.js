@@ -152,7 +152,8 @@ const MICHI=(function(){
   function kanaDi(l){ return K().filter(v=>v.g===l.scr&&!v.storico&&(l.righe?l.righe.includes(v.riga)&&v.tipo==="base":l.tipi.includes(v.tipo))); }
   function kanaImparati(scr,finoA){ const ids=tutte().filter(x=>x.tipo==="kana"&&x.scr===scr); const out=[];
     for(const x of ids){ if(x.id===finoA) break; out.push(...kanaDi(x)); } return out; }
-  const suono=v=>{ if(!v||!v.a) return; try{ const a=new Audio("audio/kana/"+v.a); a.play().catch(()=>{ try{ SAY.say(v.c); }catch(e){} }); }catch(e){} };
+  let voce=null;     /* un lettore solo: la voce nuova ferma quella prima */
+  const suono=v=>{ if(!v||!v.a) return; try{ if(!voce) voce=new Audio(); const a=voce; a.pause(); a.src="audio/kana/"+v.a; a.play().catch(e=>{ if(e&&e.name==="AbortError") return; try{ SAY.say(v.c); }catch(x){} }); }catch(e){} };
 
   /* ---------- stato della vista ---------- */
   let page="oggi", cur=null, passo=0, quiz=null;
@@ -265,13 +266,13 @@ const MICHI=(function(){
     if(l.scr==="hiragana") ws=BANK.filter(b=>[...b.r].every(ch=>fino.has(ch))).map(b=>({k:b.k,r:b.r,m:b.m}));
     else { const W=((window.OKU_PAROLE||{}).n5||[]);
       if(!W.length){ LOADJS("parole-n5").then(()=>{ if(view==="michi") draw(); }).catch(()=>{}); return '<p class="pm dots">Carico le parole</p>'; }
-      ws=W.filter(w=>/^[ァ-ヴー]+$/.test(w.k)&&[...w.k].every(ch=>fino.has(ch))).map(w=>({k:w.k,r:w.r,m:w.m||(EN_OK()&&w.e?"en: "+w.e:"")})); }
+      ws=W.filter(w=>/^[ァ-ヴー]+$/.test(w.k)&&[...w.k].every(ch=>fino.has(ch))).map(w=>({k:w.k,r:w.r,bz:DZ.bozza(w),m:DZ.glossa(w)||(EN_OK()&&w.e?"en: "+w.e:"")})); }
     ws=mix(ws).slice(0,8);
     if(!ws.length) return '<p class="tie">Con i kana di questa lezione non si compongono ancora parole del banco: arriveranno con le prossime.</p>';
     return '<p class="tie">Leggi ad alta voce, poi tocca per controllare.</p><div class="mi-parole">'+ws.map(w=>
       '<details class="mi-p"><summary class="jp" lang="ja">'+esc(l.scr==="hiragana"?w.r:w.k)+'</summary><p><b class="ro-m">'+esc(ROMA.to(w.r))+'</b>'+
       (w.k!==w.r&&l.scr==="hiragana"?' · <span class="jp">'+esc(w.k)+'</span>':"")+(w.m?' · '+esc(w.m.replace(/^en: /,"")):"")+
-      (/^en: /.test(w.m||"")?' <i class="dz-en">en</i>':"")+'</p></details>').join("")+'</div>';
+      (/^en: /.test(w.m||"")?' <i class="dz-en">en</i>':w.bz?' '+DZ.BZ:"")+'</p></details>').join("")+'</div>';
   }
   function paroleKanji(l){
     const ws=BANK.filter(b=>l.kj.some(c=>b.k.includes(c)));

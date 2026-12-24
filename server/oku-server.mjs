@@ -6,7 +6,10 @@
    Account: node server/oku-server.mjs crea-account --accesso EMAIL_O_NOME --nome "Nome" --ruolo admin|studente
               [--profilo file.json] [--sito https://…/oku/]   → stampa il link di attivazione (la password la sceglie
               chi lo apre); node server/oku-server.mjs elenca-account
-   Variabili: OKU_PORTA, OKU_DB, OKU_ORIGINI (origini ammesse, separate da virgola)
+              node server/oku-server.mjs nuovo-link --accesso EMAIL_O_NOME [--sito …]   → un nuovo link per un account che c'è già
+              (link scaduto o password dimenticata): i progressi restano, le sessioni aperte si chiudono
+   Variabili: OKU_PORTA, OKU_DB, OKU_ORIGINI (origini ammesse, separate da virgola), OKU_PROXY=1 (solo se davanti c'è un
+              proxy che scrive X-Forwarded-For: senza, quell'intestazione si ignora perché chiunque può inventarla)
 
    Account: accesso (email o nome), nome, ruolo, password protetta con scrypt (sale casuale), progressi dell'app.
    文通: il nome scelto, il ruolo, i legami fra studente e amico, i messaggi; la chiave è casuale.
@@ -69,7 +72,8 @@ class Errore extends Error { constructor(stato, msg) { super(msg); this.stato = 
 const conti = new Map();
 function limite(chi, max = 60) {
   const m = Math.floor(ora() / 60000), k = chi + ":" + m, n = (conti.get(k) || 0) + 1;
-  conti.set(k, n); if (conti.size > 5000) conti.clear();
+  conti.set(k, n);
+  if (conti.size > 5000) for (const x of conti.keys()) if (!x.endsWith(":" + m)) conti.delete(x);   /* via solo i minuti passati */
   if (n > max) throw new Errore(429, "troppe richieste: riprova fra un minuto");
 }
 
@@ -283,12 +287,15 @@ strada("POST", "/api/account/attiva", async (req, _p, ip) => {
   const b = await corpo(req), a = attivazione(b.codice), pw = String(b.password || "");
   if (pw.length < 8) throw new Errore(400, "la password deve avere almeno 8 caratteri");
   q("UPDATE account SET password=?, attivazione=NULL, scade=NULL WHERE id=?").run(hashPw(pw), a.id);
+  q("DELETE FROM sessioni WHERE account=?").run(a.id);            /* con un link nuovo, i vecchi accessi non valgono più */
   return apriSessione(a);
 });
 
 strada("POST", "/api/account/accedi", async (req, _p, ip) => {
   limite("acc:" + ip, 10);
-  const b = await corpo(req), a = q("SELECT * FROM account WHERE accesso=?").get(normaAccesso(b.accesso));
+  const b = await corpo(req);
+  limite("chi:" + normaAccesso(b.accesso), 10);                   /* anche per account: cambiare indirizzo non basta */
+  const a = q("SELECT * FROM account WHERE accesso=?").get(normaAccesso(b.accesso));
   if (!a || !pwGiusta(String(b.password || ""), a.password)) throw new Errore(401, "accesso o password non corretti");
   return apriSessione(a);
 });
@@ -348,6 +355,15 @@ if (comando === "crea-account") {
   console.log(`link di attivazione (vale ${ATTIVAZIONE_GIORNI} giorni, una volta sola): ${sito}#attiva-${a.codice}`);
   process.exit(0);
 }
+if (comando === "nuovo-link") {
+  const a = q("SELECT * FROM account WHERE accesso=?").get(normaAccesso(argomento("accesso")));
+  if (!a) { console.error("nessun account con questo accesso"); process.exit(1); }
+  const c = codice() + codice();
+  q("UPDATE account SET attivazione=?, scade=? WHERE id=?").run(impronta(c), ora() + ATTIVAZIONE_GIORNI * 864e5, a.id);
+  const sito = (argomento("sito") || "https://tempelhof93.github.io/oku/").replace(/#.*$/, "");
+  console.log(`nuovo link per ${a.nome} (vale ${ATTIVAZIONE_GIORNI} giorni, una volta sola): ${sito}#attiva-${c}`);
+  process.exit(0);
+}
 if (comando === "elenca-account") {
   for (const r of q("SELECT accesso, nome, ruolo, password IS NOT NULL AS attivo FROM account ORDER BY creato").all())
     console.log(`${r.ruolo.padEnd(8)} ${r.nome.padEnd(20)} ${r.accesso}  ${r.attivo ? "attivo" : "da attivare"}`);
@@ -367,7 +383,8 @@ const server = http.createServer(async (req, res) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   if (req.method === "OPTIONS") { res.writeHead(204); return res.end(); }
   const url = new URL(req.url, "http://oku");
-  const ip = (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
+  /* dietro un proxy vale l'ultimo indirizzo, quello scritto dal proxy; i precedenti li può inventare chi chiama */
+  const ip = (process.env.OKU_PROXY === "1" && String(req.headers["x-forwarded-for"] || "").split(",").pop().trim()) || req.socket.remoteAddress || "";
   try {
     limite("ip:" + ip, 300);
     for (const [metodo, re, fn] of strade) {

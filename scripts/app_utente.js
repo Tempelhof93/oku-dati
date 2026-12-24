@@ -15,10 +15,23 @@ const VOCE=()=>OPREF().voce||"auto";                 /* auto (umana se c'è) · 
 const KANJI_NOTI=s=>{ let lv=5; try{ lv=LV(); }catch(e){}
   return [...s].every(c=>!/[㐀-鿿]/.test(c)||(KJ[c]&&KJ[c][2]>=lv)); };
 
+/* progressi senza niente da perdere: né risposte, né percorso, né dizionario, né glosse, né appunti, né nome */
+function OKU_VUOTI(d){
+  if(!d) return true;
+  const n=o=>o&&typeof o==="object"?Object.keys(o).length:0, sc=d.sc||{}, pc=d.pc||{}, sh=d.shiori||{};
+  return !((d.prof||{}).name)&&!d.total&&![d.items,d.srs,d.lex,d.note,d.dz,d.letto,sc.p,sc.k,sc.ac,sc.rv,pc.fatto,pc.kb,sh.chat,sh.err].some(n);
+}
+/* l'ultimo salvataggio, mentre la pagina si chiude. Il browser lo garantisce («keepalive») solo sotto i 64 KB: sopra
+   si prova lo stesso senza garanzia. «ok» parte solo se è arrivato: fino ad allora i progressi restano da salvare. */
+function OKU_ULTIMO(url,opt,ok){
+  let peso=1e9; try{ peso=new Blob([opt.body]).size; }catch(e){}
+  try{ fetch(url,Object.assign({},opt,peso<60000?{keepalive:true}:{})).then(r=>{ if(r.ok) ok(); }).catch(()=>{}); }catch(e){}
+}
 /* ---------- sincronizzazione fra dispositivi: un Gist privato su GitHub ---------- */
 const SYNC=(function(){
-  const K={tok:"oku_gh_token",gist:"oku_gh_gist",at:"oku_sync_at",who:"oku_gh_login"}, FILE="oku-progressi.json";
-  let dirty=false, timer=null, applying=false, status="", conflict=null;
+  const K={tok:"oku_gh_token",gist:"oku_gh_gist",at:"oku_sync_at",who:"oku_gh_login",sp:"oku_sync_sporco",tent:"oku_sync_tentato"}, FILE="oku-progressi.json";
+  /* «da salvare» resta scritto anche a pagina chiusa: vale l'istante dell'ultima modifica */
+  let dirty=!!LS.get(K.sp), timer=null, applying=false, status="", conflict=null;
   const on=()=>OKU_SITO&&!!(LS.get(K.tok)&&LS.get(K.gist));
   async function gh(path,opt){ opt=opt||{};
     const r=await fetch("https://api.github.com"+path,Object.assign({},opt,{headers:Object.assign({
@@ -32,16 +45,18 @@ const SYNC=(function(){
     if(!f) throw new Error("file assente nel gist");
     const txt=f.truncated?await (await fetch(f.raw_url)).text():f.content;
     return JSON.parse(txt); }
-  async function push(){
-    if(!on()) return; const at=Date.now();
+  const pulito=at=>{ if((+LS.get(K.sp)||0)<=at){ dirty=false; LS.set(K.sp,null); } };
+  async function push(mia){
+    if(!on()||(conflict&&!mia)) return; const at=Date.now();   /* con una scelta in sospeso non si sovrascrive niente */
     await gh("/gists/"+LS.get(K.gist),{method:"PATCH",body:JSON.stringify({files:{[FILE]:{content:payload(at)}}})});
-    LS.set(K.at,String(at)); dirty=false; status="salvato su GitHub alle "+new Date(at).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}); }
+    LS.set(K.at,String(at)); conflict=null; pulito(at); status="salvato su GitHub alle "+new Date(at).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}); }
   function apply(r){ applying=true; try{ ST.replace(r.data); }finally{ applying=false; }
-    LS.set(K.at,String(r.savedAt)); dirty=false; conflict=null;
+    LS.set(K.at,String(r.savedAt)); LS.set(K.sp,null); dirty=false; conflict=null;
     status="aggiornato da GitHub ("+new Date(r.savedAt).toLocaleString("it-IT")+")"; }
   async function pull(force){
-    const r=await remote(), at=+LS.get(K.at)||0;
-    if(!(r.savedAt>at)) return "pari";
+    const r=await remote(), at=+LS.get(K.at)||0, tent=+LS.get(K.tent)||0;
+    if(tent&&r.savedAt===tent){ LS.set(K.at,String(tent)); LS.set(K.tent,null); pulito(tent); if(!dirty) return "pari"; }
+    if(!(r.savedAt>(+LS.get(K.at)||0))) return "pari";
     if(dirty&&!force){ conflict=r; status="i progressi qui e su GitHub sono cambiati entrambi: scegli quali tenere"; return "conflitto"; }
     apply(r); try{ setView(view); }catch(e){} return "preso"; }
   async function connect(token){
@@ -53,20 +68,23 @@ const SYNC=(function(){
       if(!id){ const at=Date.now();
         const g=await gh("/gists",{method:"POST",body:JSON.stringify({description:"Oku — progressi (privato, scritto dall'app)",
           public:false,files:{[FILE]:{content:payload(at)}}})}); id=g.id; LS.set(K.at,String(at)); }
-      LS.set(K.gist,id); await pull(true); status=status||"collegato"; return u.login;
+      LS.set(K.gist,id);
+      /* su un dispositivo che ha già dei progressi si chiede quali tenere, invece di sostituirli */
+      dirty=!(+LS.get(K.at))&&!OKU_VUOTI(ST.d()); if(dirty) LS.set(K.sp,String(Date.now()));
+      await pull(false); status=status||"collegato"; return u.login;
     }catch(e){ LS.set(K.tok,null); LS.set(K.gist,null); throw e; } }
-  function disconnect(){ [K.tok,K.gist,K.at,K.who].forEach(k=>LS.set(k,null)); status="scollegato"; conflict=null; }
-  function touch(){ if(!on()||applying) return; dirty=true; clearTimeout(timer);
+  function disconnect(){ [K.tok,K.gist,K.at,K.who,K.sp,K.tent].forEach(k=>LS.set(k,null)); status="scollegato"; conflict=null; }
+  function touch(){ if(!on()||applying) return; dirty=true; LS.set(K.sp,String(Date.now())); clearTimeout(timer);
     timer=setTimeout(()=>push().catch(e=>{ status="salvataggio su GitHub non riuscito ("+(e.status||e.message)+")"; }),12000); }
   function start(){
     if(!OKU_SITO) return;
     /* ogni salvataggio dei progressi segna «da sincronizzare»: si avvolge ST.save senza toccarne il codice */
     const save0=ST.save; ST.save=function(){ const r=save0.apply(this,arguments); touch(); return r; };
-    addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden"&&dirty&&on()){
-      const at=Date.now(); try{ fetch("https://api.github.com/gists/"+LS.get(K.gist),{method:"PATCH",keepalive:true,
+    addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden"&&dirty&&on()&&!conflict){
+      const at=Date.now(); LS.set(K.tent,String(at)); OKU_ULTIMO("https://api.github.com/gists/"+LS.get(K.gist),{method:"PATCH",
         headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer "+LS.get(K.tok),"Content-Type":"application/json"},
-        body:JSON.stringify({files:{[FILE]:{content:payload(at)}}})}); LS.set(K.at,String(at)); dirty=false; }catch(e){} } });
-    if(on()) pull(false).catch(e=>{ status="GitHub non raggiungibile ("+(e.status||e.message)+")"; });
+        body:JSON.stringify({files:{[FILE]:{content:payload(at)}}})},()=>{ LS.set(K.at,String(at)); LS.set(K.tent,null); pulito(at); }); } });
+    if(on()) pull(false).then(r=>{ if(r==="pari"&&dirty) return push(); }).catch(e=>{ status="GitHub non raggiungibile ("+(e.status||e.message)+")"; });
   }
   return {on,connect,disconnect,push,pull,start,apply,
     who:()=>LS.get(K.who), gist:()=>LS.get(K.gist), last:()=>+LS.get(K.at)||0,
@@ -226,7 +244,7 @@ const PL=(function(){
       catch(e){ st("sy_st",e.status===401?"Token non valido.":e.status===404||e.status===403?"Il token non ha il permesso «gist».":"Non riuscito ("+(e.status||e.message)+")."); } };
     if($("sy_now")) $("sy_now").onclick=async()=>{ st("sy_st","Sincronizzo…");
       try{ const r=await SYNC.pull(false); if(r!=="conflitto") await SYNC.push(); setView("tu"); }catch(e){ st("sy_st","Non riuscito ("+(e.status||e.message)+")."); } };
-    if($("sy_keep")) $("sy_keep").onclick=async()=>{ try{ await SYNC.push(); }catch(e){} setView("tu"); };
+    if($("sy_keep")) $("sy_keep").onclick=async()=>{ try{ await SYNC.push(true); }catch(e){} setView("tu"); };
     if($("sy_take")) $("sy_take").onclick=()=>{ const c=SYNC.conflict(); if(c) SYNC.apply(c); setView("tu"); };
     if($("sy_off")) $("sy_off").onclick=()=>{ SYNC.disconnect(); setView("tu"); };
     if($("cl_save")) $("cl_save").onclick=()=>{ const k=$("cl_key").value.trim();

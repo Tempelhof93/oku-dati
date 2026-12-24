@@ -5,7 +5,7 @@
    Il ruolo admin ha tutto sbloccato e gli strumenti per creare account, sbloccare o azzerare il percorso.
    © 2026 Giorgio Berti — tutti i diritti riservati. */
 const CONTO=(function(){
-  const K_ID="oku_conto", K_AT="oku_conto_at", K_SPORCO="oku_conto_sporco";
+  const K_ID="oku_conto", K_AT="oku_conto_at", K_SPORCO="oku_conto_sporco", K_TENT="oku_conto_tentato";
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
   const ls=(k,v)=>{ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} };
   const srv=()=>{ try{ return TOMO.server(); }catch(e){ return ""; } };
@@ -22,22 +22,26 @@ const CONTO=(function(){
     return j;
   }
   const errore=e=>e.status===401?(e.message||"Accesso non valido."):e.status?e.message:"Il server non risponde.";
-  const vuoto=d=>{ if(!d) return true; const p=d.prof||{};
-    return !p.name&&!Object.keys(d.srs||{}).length&&!Object.keys(d.dz||{}).length&&!Object.keys((d.pc||{}).fatto||{}).length; };
+  const vuoto=OKU_VUOTI;      /* in app_utente.js: vale per tutto, anche per le glosse dello Scrittoio */
 
   /* ---------- progressi: salvati sul server qualche secondo dopo ogni modifica ---------- */
   async function invia(){
-    if(!io||scelta) return; const at=Date.now();   /* con una scelta in sospeso non si sovrascrive niente */
-    try{ await api("PUT","/account/progressi",{dati:ST.d(),aggiornato:at}); ls(K_AT,String(at)); ls(K_SPORCO,null);
-      stato="salvato alle "+new Date(at).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}); }
-    catch(e){ stato="salvataggio non riuscito: "+errore(e); if(e.status===401) esciQui(); }
+    if(!io||scelta) return false; const at=Date.now();   /* con una scelta in sospeso non si sovrascrive niente */
+    try{ await api("PUT","/account/progressi",{dati:ST.d(),aggiornato:at}); ls(K_AT,String(at));
+      if((+lg(K_SPORCO)||0)<=at) ls(K_SPORCO,null);      /* se nel frattempo è cambiato altro, resta da salvare */
+      stato="salvato alle "+new Date(at).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}); return true; }
+    catch(e){ stato="salvataggio non riuscito: "+errore(e); if(e.status===401) esciQui(); return false; }
   }
-  function tocca(){ if(!io||applicando) return; ls(K_SPORCO,"1"); clearTimeout(timer); timer=setTimeout(invia,4000); }
+  function tocca(){ if(!io||applicando) return; ls(K_SPORCO,String(Date.now())); clearTimeout(timer); timer=setTimeout(invia,4000); }
   function applica(dati,at){ applicando=true; try{ ST.replace(dati||{}); }finally{ applicando=false; }
     ls(K_AT,String(at||Date.now())); ls(K_SPORCO,null); preparaAdmin(); try{ setView(view); }catch(e){} }
   /* all'apertura e dopo l'accesso: chi è più recente vince; se sono cambiati entrambi, si chiede */
   async function allinea(dopoAccesso){
-    const r=await api("GET","/account/progressi"), loc=+lg(K_AT)||0, sporco=!!lg(K_SPORCO);
+    const r=await api("GET","/account/progressi"), loc=+lg(K_AT)||0;
+    /* il salvataggio partito mentre la pagina si chiudeva è arrivato: non c'è niente da scegliere */
+    const tent=+lg(K_TENT)||0;
+    if(tent&&r.aggiornato===tent&&(+lg(K_SPORCO)||0)<=tent){ ls(K_AT,String(tent)); ls(K_SPORCO,null); ls(K_TENT,null); if(!dopoAccesso) return; }
+    const sporco=!!lg(K_SPORCO);
     if(dopoAccesso){
       if(!r.dati){ await invia(); preparaAdmin(); return; }
       if(vuoto(ST.d())){ applica(r.dati,r.aggiornato); return; }
@@ -136,10 +140,14 @@ const CONTO=(function(){
   }
   function entra(r){ io={chiave:r.chiave,accesso:r.account.accesso,nome:r.account.nome,ruolo:r.account.ruolo};
     ls(K_ID,JSON.stringify(io)); }   /* lo sblocco dell'admin viene dopo l'allineamento: mai sui dati vuoti */
-  function esciQui(){ io=null; ls(K_ID,null); ls(K_AT,null); ls(K_SPORCO,null); document.body.classList.remove("admin"); }
+  function esciQui(){ io=null; ls(K_ID,null); ls(K_AT,null); ls(K_SPORCO,null); ls(K_TENT,null); document.body.classList.remove("admin"); }
   async function esci(){
     clearTimeout(timer);
-    if(lg(K_SPORCO)) await invia();
+    /* mai svuotare il browser se i progressi non sono arrivati sul server */
+    if(scelta){ stato="Prima scegli quali progressi tenere: poi puoi uscire."; ridisegna(); return; }
+    if(lg(K_SPORCO)&&!(await invia())){ if(io) stato="Non sei uscito: i progressi non sono ancora sul server ("+
+      stato.replace(/^salvataggio non riuscito: /,"")+") e uscendo li perderesti. Riprova quando il server risponde.";
+      ridisegna(); return; }
     try{ await api("POST","/account/esci"); }catch(e){}
     esciQui(); elenco=null; scelta=null;
     applicando=true; try{ ST.replace({}); }finally{ applicando=false; }   /* il browser torna pulito: i progressi sono nell'account */
@@ -151,8 +159,11 @@ const CONTO=(function(){
     if(!attivo()) return;
     const save0=ST.save; ST.save=function(){ const r=save0.apply(this,arguments); tocca(); return r; };
     addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden"&&io&&lg(K_SPORCO)){
-      try{ fetch(srv()+"/api/account/progressi",{method:"PUT",keepalive:true,headers:{"Content-Type":"application/json",
-        Authorization:"Bearer "+io.chiave},body:JSON.stringify({dati:ST.d(),aggiornato:Date.now()})}); ls(K_SPORCO,null); }catch(e){} } });
+      if(scelta) return;
+      const at=Date.now(); ls(K_TENT,String(at));
+      OKU_ULTIMO(srv()+"/api/account/progressi",{method:"PUT",headers:{"Content-Type":"application/json",
+        Authorization:"Bearer "+io.chiave},body:JSON.stringify({dati:ST.d(),aggiornato:at})},()=>{ ls(K_AT,String(at)); ls(K_TENT,null);
+        if((+lg(K_SPORCO)||0)<=at) ls(K_SPORCO,null); }); } });
     if(io){ document.body.classList.toggle("admin",admin()); allinea(false).then(preparaAdmin).catch(e=>{ if(e.status===401) esciQui(); stato=errore(e); }); }
   }
   /* un link di attivazione nell'indirizzo: #attiva-CODICE */

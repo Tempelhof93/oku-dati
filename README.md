@@ -4,8 +4,9 @@ La pipeline che raccoglie, verifica e converte i dati linguistici di **[Oku](htt
 giapponese dall'N5 all'N1.
 
 Tutto è rigenerabile: le fonti sono scaricate una volta, versionate con sha256 (`sources/MANIFEST.json`), e ogni
-record prodotto porta la sua provenienza nel campo `src`. Nessuna glossa italiana è generata o tradotta
-automaticamente: i campi italiani restano vuoti finché non li scrive l'autore.
+record prodotto porta la sua provenienza nel campo `src`. Le glosse italiane definitive le scrive l'autore; dove
+mancano ci sono **bozze scritte da Claude** (`glosse/bozze-claude.json`), tenute in un campo separato e segnate
+«bozza» nell'app finché l'autore non le conferma.
 
 ## In breve
 

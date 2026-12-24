@@ -170,15 +170,22 @@ const CERCA=(function(){
       ()=>{ try{ DZ.go({mode:"consulta",q,all:true}); }catch(e){} setView("jisho"); });
     /* kanji: il carattere, la glossa italiana o inglese */
     const K=window.OKU_KANJI||{}; let nk=0;
-    if(K[q]) { add("Kanji",q,(KJ[q]&&KJ[q][1])||K[q].en||"",()=>KJPOP.open(q,null),true); nk++; }
+    const kb=c=>KJ[c]&&KJ[c][3]?" (bozza)":"";
+    if(K[q]) { add("Kanji",q,((KJ[q]&&KJ[q][1])||K[q].en||"")+kb(q),()=>KJPOP.open(q,null),true); nk++; }
     for(const c in K){ if(nk>=8) break; if(c===q) continue; const o=K[c], it=(KJ[c]&&KJ[c][1])||"";
       if((Q.length>=3&&(norm(it).includes(Q)||norm(o.en).split(/[;,] ?/).some(x=>x===Q)))||(q.length===1&&c===q)){
-        add("Kanji",c,it||o.en||"",()=>KJPOP.open(c,null),true); nk++; } }
+        add("Kanji",c,(it||o.en||"")+kb(c),()=>KJPOP.open(c,null),true); nk++; } }
     /* parole già caricate: il dizionario cerca poi ovunque */
-    const P=window.OKU_PAROLE||{}; let nw=0;
-    for(const g in P){ for(const w of P[g]){ if(nw>=6) break;
-      if(w.k===q||w.r===q||(asc(Q)&&Q.length>=3&&ROMA.to(w.r).replace(/'/g,"")===Q.replace(/[' ]/g,""))){
-        add("Parole",w.k,w.r+(w.m?" · "+w.m:w.e?" · "+w.e:""),()=>{ try{ DZ.go({mode:"consulta",q:w.k,all:true,open:0}); }catch(e){} setView("jisho"); },true); nw++; } } }
+    const P=window.OKU_PAROLE||{}; let nw=0; const viste=new Set();
+    const parola=w=>{ if(nw>=6||viste.has(w)) return; viste.add(w); nw++; const it=DZ.glossa(w);
+      add("Parole",w.k,w.r+(it?" · "+it+(DZ.bozza(w)?" (bozza)":""):w.e&&EN_OK()?" · en: "+w.e:""),
+        ()=>{ try{ DZ.go({mode:"consulta",q:w.k,all:true,open:0}); }catch(e){} setView("jisho"); },true); };
+    const tutteP=Object.values(P).flat();
+    tutteP.forEach(w=>{ if(nw<6&&(w.k===q||w.r===q||(asc(Q)&&Q.length>=3&&ROMA.to(w.r).replace(/'/g,"")===Q.replace(/[' ]/g,"")))) parola(w); });
+    /* poi il significato italiano: prima quello esatto, poi quelli che cominciano così */
+    if(Q.length>=3&&!/[ぁ-ヿ㐀-鿿]/.test(Q)){ const sensi=w=>norm(DZ.glossa(w)).replace(/\([^)]*\)/g,"").split(/[;,]/).map(x=>x.trim());
+      tutteP.forEach(w=>{ if(nw<6&&sensi(w).includes(Q)) parola(w); });
+      tutteP.forEach(w=>{ if(nw<6&&sensi(w).some(x=>x.startsWith(Q))) parola(w); }); }
     const G=window.OKU_GRAM||[]; let ng=0;
     for(const g of G){ if(ng>=5) break; if(norm(g.s).includes(Q)||norm(g.it).includes(Q)){
       add("Grammatica",g.s,"N"+g.lv+(g.it?" · "+g.it.slice(0,60):""),()=>{ try{ DZ.go({mode:"grammatica",q:g.s,open:0}); }catch(e){} setView("jisho"); },true); ng++; } }

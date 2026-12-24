@@ -9,7 +9,7 @@ const SC=(function(){
   /* le glosse dei kanji scritte qui valgono subito in tutta l'app */
   function applyKJ(){ try{ Object.entries(S().k).forEach(([k,v])=>{ if(KJ[k]&&v&&v.m){ KJ[k][1]=v.m; KJ[k][3]=0; } }); }catch(e){} }
   const GRUPPI=[["n4","N4"],["n3","N3"],["n2","N2"],["n1","N1"],["est-n5","est. N5"],["est-n4","est. N4"],
-    ["est-n3","est. N3"],["est-n2","est. N2"],["est-n1","est. N1"]];
+    ["est-n3","est. N3"],["est-n2","est. N2"],["est-n1","est. N1"],["est-oltre","oltre N1"]];
   const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z"/>'+
     '<path d="M15.8 9.1a4 4 0 0 1 0 5.8"/></svg>';
   const tabs=()=>'<div class="rail" id="sc_tab">'+[["parole","Glosse delle parole"],["kanji","Glosse dei kanji"],
