@@ -1,6 +1,6 @@
 # Copertura del vocabolario per livello
 
-Generato da `scripts/copertura.py` il 2026-11-29.
+Generato da `scripts/copertura.py` il 2026-12-24.
 
 ¹ sulle sole parole che contengono kanji. ² accento confermato da due fonti indipendenti (Kanjium + Wikizionario).
 

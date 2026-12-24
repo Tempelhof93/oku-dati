@@ -5,16 +5,19 @@ giapponese dall'N5 all'N1.
 
 Tutto è rigenerabile: le fonti sono scaricate una volta, versionate con sha256 (`sources/MANIFEST.json`), e ogni
 record prodotto porta la sua provenienza nel campo `src`. Le glosse italiane definitive le scrive l'autore; dove
-mancano ci sono **bozze scritte da Claude** (`glosse/bozze-claude.json`), tenute in un campo separato e segnate
+mancano ci sono **bozze scritte da Claude** (`glosse/bozze-claude.json` per parole e kanji,
+`glosse/bozze-grammatica.json` per le spiegazioni di grammatica), tenute in un campo separato e segnate
 «bozza» nell'app finché l'autore non le conferma.
 
 ## In breve
 
 | | |
 |---|---|
-| Kanji | 2.211 delle liste JLPT + 327 usati nel vocabolario, con letture, scomposizione, tratti, origine |
+| Kanji | 2.211 delle liste JLPT + 387 usati nel vocabolario, con letture, scomposizione, tratti, origine |
 | Parole | 8.274 delle liste JLPT + 7.128 parole frequenti fuori lista (livello stimato) |
-| Verifiche | controlli automatici su ogni livello; accento confrontato fra due fonti indipendenti (98% di concordanza); tratti KanjiVG contro KANJIDIC2 (0 differenze) |
+| Verifiche | controlli automatici su ogni livello; accento confrontato fra due fonti indipendenti (98% di concordanza); numero dei tratti KanjiVG contro KANJIDIC2 (24 differenze su 2.596, elencate) |
+| Grammatica | 595 punti N5–N1 con spiegazione italiana (bozza) ed esempi di Tatoeba scelti a mano |
+| Percorso | 361 lezioni dall'N4 all'N1 (`scripts/percorso.py`): ogni kanji e ogni parola delle liste in una lezione sola |
 | Contenuti | temi culturali (cucina, musica, storia, dialetti, poesia…), classici, canzoni, calendario, prefetture, letture graduate |
 
 Numeri completi in [`NUMERI.md`](NUMERI.md); copertura per livello in [`COPERTURA.md`](COPERTURA.md); fonti

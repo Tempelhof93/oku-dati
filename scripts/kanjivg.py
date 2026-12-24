@@ -37,6 +37,9 @@ def main():
     from temi import kanji_fuori_liste   # kanji usati nelle parole Waller ma fuori dalle liste (分, 的…)
     for k in kanji_fuori_liste():
         level.setdefault(k, "est")
+    from vocabolario import kanji_oltre   # …e quelli che servono solo alle parole dell'estensione (阪, 韓, 狼…)
+    for k in kanji_oltre():
+        level.setdefault(k, "est")
     # KANJIDIC2 per il controllo dei tratti, KRADFILE per i componenti
     kd2 = {}
     with gzip.open(SRC / "edrdg/kanjidic2.xml.gz", "rb") as f:

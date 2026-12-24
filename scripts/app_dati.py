@@ -28,6 +28,9 @@ GL = glosse.load()
 # le bozze di Claude (glosse/bozze-claude.json): solo dove manca una glossa dell'autore, in un campo a parte (mb)
 _bp = Path(__file__).resolve().parents[1] / "glosse" / "bozze-claude.json"
 BOZZE = json.loads(_bp.read_text(encoding="utf-8")) if _bp.exists() else {"parole": {}, "kanji": {}}
+# grammatica: spiegazioni in bozza ed esempi scelti a mano fra quelli di Tatoeba (scripts/grammatica_esempi.py)
+_gp = _bp.with_name("bozze-grammatica.json")
+BOZZE_G = json.loads(_gp.read_text(encoding="utf-8")) if _gp.exists() else {"spiegazioni": {}, "esempi": {}}
 
 ROOT = Path(__file__).resolve().parents[1]
 D = ROOT / "data"
@@ -266,10 +269,27 @@ def main():
 
     gp = D / "grammatica" / "punti.json"
     if gp.exists():
-        G = [{"s": g["schema"], "lv": g["livello"], "it": g.get("spiegazione_it") or "",
-              "ex": [ex_rec(x) for x in g["esempi"][:3]]} for g in json.loads(gp.read_text(encoding="utf-8"))]
+        from tatoeba import links_and_sentences
+        ja, tit, ten, lit, len_ = links_and_sentences()
+
+        def frase(i):                                        # una frase scelta: None se nel frattempo è uscita da Tatoeba
+            s = str(i)
+            return s in ja and {"id": i, "ja": ja[s]["t"], "autore": ja[s]["u"],
+                                "it": [{"t": tit[x]["t"], "autore": tit[x]["u"]} for x in lit.get(s, []) if x in tit][:1],
+                                "en": [{"t": ten[x]["t"], "autore": ten[x]["u"]} for x in len_.get(s, []) if x in ten][:1]}
+
+        G = []
+        for g in json.loads(gp.read_text(encoding="utf-8")):
+            key = f"{g['schema']}|{g['livello']}"
+            sua = glosse.grammatica(GL, key) or g.get("spiegazione_it") or ""
+            scelti = BOZZE_G["esempi"].get(key)
+            es = g["esempi"][:3] if scelti is None else [f for f in map(frase, scelti) if f]
+            r = {"s": g["schema"], "lv": g["livello"], "it": sua or BOZZE_G["spiegazioni"].get(key, "")}
+            if not sua and r["it"]:
+                r["b"] = 1                                   # bozza di Claude, da rivedere
+            G.append({**r, "ex": [ex_rec(x) for x in es]})
         w(OUT / "grammatica.js", "/* Oku — punti grammaticali: schema e livello dalla lista jkindrix (bozza, CC BY-SA 4.0), "
-          "esempi Tatoeba; spiegazioni italiane dell'autore */\nwindow.OKU_GRAM=" + js(G) + ";\n")
+          "esempi Tatoeba (CC BY 2.0 FR); spiegazioni italiane: con b:1 sono bozze scritte da Claude, le altre dell'autore */\nwindow.OKU_GRAM=" + js(G) + ";\n")
     cp = D / "calendario" / "stagioni.json"
     if cp.exists():
         c = json.loads(cp.read_text(encoding="utf-8"))
@@ -382,6 +402,8 @@ def main():
               "rac": r["raccolta"], "n": len(r["battute"]), "u": r["url"], "lic": r["licenza"]} for i, r in enumerate(nj)]
         w(OUT / "dialetti.js", "/* Oku — dialetti: 国立国語研究所 (NINJAL), 『方言談話資料』『方言録音資料シリーズ』, CC BY 4.0 */\n"
           "window.OKU_DIALETTI=" + js(N) + ";\n")
+    import percorso
+    percorso.main()                                          # 道: le lezioni dall'N4 all'N1
     shutil.copy2(ROOT / "LICENZE.md", APP / "LICENZE.md")   # online l'attribuzione delle fonti deve viaggiare con l'app
     print(f"audio sintetico copiato: {copiati} file nuovi · gruppi: " +
           ", ".join(f"{g} {len(v)}" for g, v in gruppi.items()))

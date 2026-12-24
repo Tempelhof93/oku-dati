@@ -8,8 +8,8 @@
     {sel:"#app",t:"道 — da qui si parte",
      x:"Se non sai da dove cominciare, il percorso decide per te. <b>Oggi</b> ti mostra i ripassi in scadenza e la lezione "+
        "dopo: si comincia dal kana (hiragana e katakana, con la storia di ogni segno) e si prosegue con i kanji dell'N5, "+
-       "volume per volume. Ogni lezione ha pochi passi e una verifica; l'ordine è un consiglio, non un obbligo. "+
-       "Se il kana lo sai già, una verifica di 40 domande ti fa partire dai kanji.",
+       "volume per volume, poi con kanji, parole e grammatica fino all'N1. Ogni lezione ha pochi passi e una verifica; l'ordine è un consiglio, non un obbligo. "+
+       "Se il kana lo sai già, una verifica di 40 domande ti fa partire dai kanji; ce n'è una anche per ogni livello.",
      go:()=>setView("michi")},
     {sel:"#app",t:"Comincia dalla Plancia",
      x:"Il cerchio con l'omino in alto a destra apre il tuo profilo, e la prima pagina è la <b>Plancia</b>. "+

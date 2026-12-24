@@ -12,7 +12,8 @@ Contenuto (ogni voce porta l'istante t in millisecondi: all'importazione vince l
     kanji      {"kanji": {"m": glossa, "t": …}}
     revisione  {"id della riga del campione": {"esito": ok|errore|dubbio, "nota": …, "t": …}}
     accento    {"parola|lettura": {"n": schemaTonale scelto, "t": …}}
-Nell'app le stesse cose stanno in ST.d().sc = {p, k, rv, ac} (lo Scrittoio), sincronizzate nel Gist.
+    grammatica {"schema|livello": {"m": spiegazione, "t": …}}
+Nell'app le stesse cose stanno in ST.d().sc = {p, k, rv, ac, g} (lo Scrittoio), sincronizzate nel Gist.
 Le glosse sono opera dell'autore: © Giorgio Berti, tutti i diritti riservati (vedi COPYRIGHT.md).
 """
 from __future__ import annotations
@@ -27,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 STORE = ROOT / "glosse" / "it.json"
 GH = Path("C:/tools/gh/bin/gh.exe")
 FILE = "oku-progressi.json"
-SEZ = {"p": "parole", "k": "kanji", "rv": "revisione", "ac": "accento"}
+SEZ = {"p": "parole", "k": "kanji", "rv": "revisione", "ac": "accento", "g": "grammatica"}
 
 
 def load() -> dict:
@@ -46,6 +47,10 @@ def kanji(G: dict, k: str) -> str:
     return (G["kanji"].get(k) or {}).get("m", "")
 
 
+def grammatica(G: dict, key: str) -> str:
+    return (G["grammatica"].get(key) or {}).get("m", "")
+
+
 def merge(G: dict, sc: dict) -> dict:
     """Unisce lo Scrittoio dell'app (sc) nell'archivio: per ogni voce vince la più recente."""
     n = {}
@@ -56,7 +61,7 @@ def merge(G: dict, sc: dict) -> dict:
                 continue
             old = G[sez].get(key)
             if old is None or (v.get("t") or 0) > (old.get("t") or 0):
-                if sez in ("parole", "kanji") and not (v.get("m") or "").strip():
+                if sez in ("parole", "kanji", "grammatica") and not (v.get("m") or "").strip():
                     if old is not None:      # glossa cancellata nell'app: si toglie anche qui
                         del G[sez][key]
                         n[sez] += 1

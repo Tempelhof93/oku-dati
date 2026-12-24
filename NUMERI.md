@@ -1,6 +1,6 @@
 # Oku — tutti i numeri
 
-Generato da `scripts/numeri.py` il 2026-11-29. Dettagli: `RAPPORTO.md`, `COPERTURA.md`, `CONTENUTI.md`, `CATALOGO-FONTI.md`, `LICENZE.md`.
+Generato da `scripts/numeri.py` il 2026-12-24. Dettagli: `RAPPORTO.md`, `COPERTURA.md`, `CONTENUTI.md`, `CATALOGO-FONTI.md`, `LICENZE.md`.
 
 ## 1. Livelli JLPT
 
@@ -57,7 +57,7 @@ Kanji usati nelle parole Waller ma assenti dalle liste Waller dei kanji, ora in 
 - N2 contro la controprova: kanji (KJ + COMP) 367/367 uguali; vocabolario (BANK) 1811/1811 uguali; accento (TONO) 1497/1606 uguali
 - N1 contro la controprova: kanji (KJ + COMP) 1230/1232 uguali; vocabolario (BANK) 3409/3409 uguali; accento (TONO) 3052/3152 uguali
 - Accento, Kanjium contro Wikizionario: 2258 parole presenti in entrambe; concordano 2222 (98.4%); in 20 il Wikizionario conferma un'altra delle varianti date da Kanjium; divergono davvero 16 (0.7%)
-- Numero di tratti, KanjiVG contro KANJIDIC2: 20 differenze su 2.211 kanji
+- Numero di tratti, KanjiVG contro KANJIDIC2: 24 differenze su 2.596 kanji
 - Discrepanze documentate: Waller ↔ JMdict 10, accento 5, accento · Kanjium ↔ Wikizionario 16, kanji · en 2, kanji · kun 1, kanji · on 1
 
 ## 4. Contenuti (leggibili per livello, cumulativo)
@@ -115,7 +115,7 @@ Kanji usati nelle parole Waller ma assenti dalle liste Waller dei kanji, ora in 
 
 ## 6. Audio
 
-- Voce umana (Wikimedia Commons, indice con URL): 3035 parole, 301 MB originali · licenze {'CC BY 4.0': 2779, 'CC BY-SA 4.0': 17, 'CC0': 238, 'CC BY-SA 3.0': 1} · già convertite in Opus: 4
+- Voce umana (Wikimedia Commons, indice con URL): 3035 parole, 301 MB originali · licenze {'CC BY 4.0': 2779, 'CC BY-SA 4.0': 17, 'CC0': 238, 'CC BY-SA 3.0': 1} · già convertite in Opus: 3026
 - Voce sintetica (Open JTalk, voce Mei CC BY 3.0, file Opus): 15402 parole, 42.7 MB · accento da: {'kanjium': 14081, 'stimato da Open JTalk': 905, 'jawt': 403, 'Open JTalk (accento non determinato)': 13}
 
 ## 7. Lavoro manuale (glosse e spiegazioni italiane)
@@ -142,14 +142,14 @@ Kanji usati nelle parole Waller ma assenti dalle liste Waller dei kanji, ora in 
 | `grammatica-da-scrivere-N4.tsv` | 89 |
 | `grammatica-da-scrivere-N5.tsv` | 77 |
 | `data/comp-glosse-da-scrivere.tsv` | 240 |
-| `glosse-kanji-estensione.tsv` | 327 |
+| `glosse-kanji-estensione.tsv` | 387 |
 | `data/estensione/comp-glosse-estensione.tsv` | 5 |
-| **totale** | **18017** |
+| **totale** | **18077** |
 
 Campione di revisione: `REVISIONE-campione.tsv`, 267 voci.
 
 ## 8. Fonti e spazio su disco
 
 - File di fonte tracciati nel manifesto (sha256 + data): 44; fonti nel catalogo «Fonti» dell'app: 20
-- `sources/` 387 MB · `data/` 281 MB (di cui audio sintetico 43 MB, letture NICT 124 MB) · cache `work/` 581 MB (rigenerabile)
-- Script di conversione: 29 (rigenerano tutto: `scripts/tutto.py`)
+- `sources/` 387 MB · `data/` 289 MB (di cui audio sintetico 43 MB, letture NICT 124 MB) · cache `work/` 874 MB (rigenerabile)
+- Script di conversione: 42 (rigenerano tutto: `scripts/tutto.py`)

@@ -85,3 +85,16 @@
 .ct-el small{color:var(--ink-3)}
 .ct-pw,.ct-nuovo{margin:.6rem 0;font-size:.9rem}
 .ct-pw summary,.ct-nuovo summary{cursor:pointer;color:var(--ink-2)}
+.mi-liv{margin:.5rem 0}
+.mi-liv>summary{display:flex;align-items:baseline;gap:.2rem .8rem;flex-wrap:wrap;padding:.6rem .2rem;cursor:pointer;list-style:none;border-bottom:1px solid var(--line-2)}
+.mi-liv>summary::-webkit-details-marker{display:none}
+.mi-liv>summary::before{content:"›";color:var(--ink-3);transition:transform .2s;align-self:center}
+.mi-liv[open]>summary::before{transform:rotate(90deg)}
+.mi-liv>summary b{font-size:1.1rem;font-weight:600}
+.mi-liv>summary small{flex:1;min-width:0;font-size:.8rem;color:var(--ink-2)}
+.mi-liv .mi-unita{margin-top:.6rem}
+.mi-gia{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .6rem;margin:.7rem .2rem;font-size:.88rem;color:var(--ink-2)}
+.mi-gia small{color:var(--ink-2)}
+.mi-sch{font-size:1.1rem;line-height:1.6;margin:.2rem 0 .9rem;max-width:42rem}
+.mi-opts.mi-os .opt .jp{font-size:1.1rem}
+@media (prefers-reduced-motion:reduce){.mi-liv>summary::before{transition:none}}

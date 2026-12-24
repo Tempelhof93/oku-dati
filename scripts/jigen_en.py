@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import wiki  # noqa: E402
 from build import load_waller_kanji  # noqa: E402
 from temi import kanji_fuori_liste  # noqa: E402
+from vocabolario import kanji_oltre  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "sources" / "wiktionary" / "origine-en.json"
@@ -49,7 +50,7 @@ def main():
     t = jp.read_text(encoding="utf-8")
     have = set(json.loads("{" + t.split("Object.assign(globalThis.KJ_ORIGINE || {}, {\n", 1)[1].rsplit("\n});", 1)[0]
                           + "}"))
-    chars = sorted((set(load_waller_kanji()) | set(kanji_fuori_liste())) - have)
+    chars = sorted((set(load_waller_kanji()) | set(kanji_fuori_liste()) | kanji_oltre()) - have)
     prev = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
     out = prev.get("origini", {})
     todo = [c for c in chars if c not in out and c not in prev.get("senza", [])]

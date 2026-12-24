@@ -82,7 +82,7 @@ def main():
     kvg = (D / "tratti" / "_CONTROLLI.md")
     if kvg.exists():
         m = re.search(r"diverso da KANJIDIC2\*\* \(due fonti indipendenti\): (\d+)", kvg.read_text(encoding="utf-8"))
-        L.append(f"- Numero di tratti, KanjiVG contro KANJIDIC2: {m.group(1) if m else '?'} differenze su 2.211 kanji")
+        L.append(f"- Numero di tratti, KanjiVG contro KANJIDIC2: {m.group(1) if m else '?'} differenze su 2.596 kanji")
     disc = (ROOT / "discrepanze.md").read_text(encoding="utf-8")
     L.append("- Discrepanze documentate: " + ", ".join(
         f"{t} {n}" for t, n in re.findall(r"^## (.+?) \((\d+)\)$", disc, re.M)) + "\n")

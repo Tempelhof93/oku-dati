@@ -62,11 +62,53 @@ const ROMA=(function(){
   return {to,on,pass,tag};
 })();
 
+/* ---------- gli schemi della grammatica arrivano dalla lista con i termini in inglese: qui diventano italiani (la chiave resta quella) ---------- */
+const SCHEMA=(function(){
+  const J="[ぁ-んァ-ヶー一-龯]+";
+  const R=[
+    [/\b[iい][- ]adj(?:ective)?(?![a-z])/g,"i-adj"],[/い-adj(?:ective)?(?![a-z])/g,"i-adj"],[/な-adj(?:ective)?(?![a-z])/g,"na-adj"],
+    [new RegExp("\\b(?:Verb|V)[- ]?("+J+")[- ]form\\b","g"),"verbo in $1"],
+    [new RegExp("\\bVerb[- ]("+J+")[- ]stem\\b|\\bV[- ]("+J+")[- ]stem\\b","g"),(m,a,b)=>"radice in "+(a||b)+" del verbo"],
+    [new RegExp("("+J+")[- ]form\\b","g"),"forma in $1"],
+    [new RegExp("\\b(?:Verb|V)-(?="+J+")","g"),"verbo in "],
+    [new RegExp("("+J+")[- ]stem\\b","g"),"radice in $1"],
+    [/\bcausative-passive form\b/g,"causativo-passivo"],[/\bcausative form\b/g,"causativo"],[/\bpassive form\b/g,"passivo"],
+    [/\bPlain or polite form\b/g,"forma piana o cortese"],[/\bPlain-form clause\b/g,"frase in forma piana"],
+    [/\b(?:Verb|V) plain form\b/g,"verbo in forma piana"],[/\b(?:Verb|V) potential form\b/g,"verbo al potenziale"],
+    [/\b(?:Verb|V) potential negative\b/g,"potenziale negativo"],[/\b(?:Verb|V) negative stem\b/g,"radice negativa del verbo"],
+    [/\b(?:Verb|V) volitional(?: form)?\b/g,"verbo al volitivo"],[/\bvolitional form\b/g,"volitivo"],
+    [/\b(?:Verb|V) (?:dictionary form|dict-form|dict)\b/g,"verbo alla forma del dizionario"],
+    [/\bdictionary form\b/g,"forma del dizionario"],
+    [/\b(?:Verb|V|verb) plain non-past\b/g,"verbo in forma piana non passata"],[/\b(?:Verb|V|verb) plain\b/g,"verbo in forma piana"],
+    [/\bpotential form\b/g,"potenziale"],[/\b[Pp]lain form\b/g,"forma piana"],[/\bform \/ plain\b/g,"forma piana"],
+    [/\bTransitive verb\b/g,"verbo transitivo"],[/\bvs intransitive verb\b/g,"e verbo intransitivo"],[/ pairs\b/g,""],
+    [/\bVerb[- ]stem\b|\bV stem\b/g,"radice del verbo"],[/\bVerb form\b/g,"forma del verbo"],
+    [/\bi-adj(?:ective)? stem\b/g,"radice dell'aggettivo in い"],[/\bna-adj(?:ective)? root\b/g,"radice dell'aggettivo in な"],
+    [/\badj(?:ective)? (?:stem|root)\b/g,"radice dell'aggettivo"],
+    [/\bi-adj(?:ective)?\b/g,"aggettivo in い"],[/\bna-adj(?:ective)?\b/g,"aggettivo in な"],[/\badj(?:ective)?\b/g,"aggettivo"],
+    [/\bSino-Japanese noun\b/g,"nome sinogiapponese"],[/\btime noun\b/g,"nome di tempo"],[/\b[Nn]oun\b/g,"nome"],
+    [/\boptional counter-specific form\b/g,"forma del contatore, facoltativa"],[/\bcounter\b/g,"contatore"],[/\bNumber\b|\bnumber\b/g,"numero"],
+    [/\bmid-sentence or sentence-initial\b/g,"a metà o a inizio frase"],[/\bsentence-initial \/ mid-sentence\b/g,"a inizio o a metà frase"],
+    [/\bsentence-initial\b/g,"a inizio frase"],[/\bsentence-final\b/g,"a fine frase"],
+    [/\bhonorific usage\b/g,"uso onorifico"],[/\bhonorific of\b/g,"onorifico di"],[/\bhumble of\b/g,"umile di"],
+    [/\bnegative or extreme statement\b/g,"frase negativa o estrema"],[/\bnegative continuation\b/g,"seguito negativo"],[/\bnegative predicate\b/g,"predicato negativo"],
+    [/\bGiver\b/g,"chi dà"],[/\bReceiver\b/g,"chi riceve"],[/\bObject\b/g,"oggetto"],[/\bPlace\b/g,"luogo"],[/\bAnimate\b/g,"essere animato"],
+    [/\bQuoted phrase\b/g,"frase citata"],[/\bTime period\b/g,"periodo di tempo"],[/\bClause\b|\bSentence\b|\b[Pp]hrase\b/g,"frase"],
+    [/\bdemonstrative\b/g,"dimostrativo"],[/\bemotion\b/g,"emozione"],[/\bgroup \/ category\b/g,"gruppo o categoria"],
+    [/\bconditional\b/g,"condizionale"],[/\bpotential\b/g,"potenziale"],[/\bintransitive\b/g,"intransitivo"],[/\bnegative\b/g,"negativo"],
+    [/\bpositive\b/g,"affermativo"],[/\bcasual\b/g,"informale"],[/\bstandalone\b/g,"da solo"],[/ system\b/g,""],[/\boptional\b/g,"facoltativo"],
+    [/\balso\b/g,"anche"],[/\bor\b/g,"o"],[/\bstem\b/g,"radice"],[/\bform\b/g,"forma"],[/\bVerb\b|\bverb\b|\bV\b/g,"verbo"]];
+  R.unshift([/\bTransitive verb-(?=て form)/g,"Transitive "],[/な-adj な/g,"な-adj + な"],[/na-adj な/g,"na-adj + な"],[/\bnoun-の|\bNoun-の/g,"noun + の"]);
+  R.push([/\bplain\b/g,"forma piana"],[/\bTransitive forma in て/g,"verbo transitivo in て"]);
+  const M={};
+  return s=>M[s]||(M[s]=R.reduce((t,[a,b])=>t.replace(a,b),String(s||"")));
+})();
+
 /* ---------- il blocco di un kanji: lo usano la scheda del dizionario e la scheda a comparsa dei testi ---------- */
 function KJROW(c){
   const o=(window.OKU_KANJI||{})[c]; if(!o) return "";
   const gl=(typeof KJ!=="undefined"&&KJ[c]&&KJ[c][1])||o.en||"";
-  return '<div class="dz-kj"><b class="jp">'+c+'</b><span><small>N'+o.lv+(o.st?" stimato":"")+
+  return '<div class="dz-kj"><b class="jp">'+c+'</b><span><small>'+(o.lv?"N"+o.lv+(o.st?" stimato":""):"oltre N1")+
     (o.on?" · "+esc(o.on)+ROMA.tag(o.on):"")+(o.kun?" · "+esc(o.kun)+ROMA.tag(o.kun):"")+'</small><br>'+esc(gl)+
     (typeof KJ!=="undefined"&&KJ[c]&&KJ[c][3]?' <i class="dz-bz" title="glossa in bozza, scritta da Claude: da rivedere nello Scrittoio">bozza</i>':"")+
     (o.o?'<br><small class="dz-o">字源'+(o.ot?" "+esc(o.ot):"")+": "+esc(o.o.split("\n")[0].slice(0,150))+'</small>'
@@ -187,8 +229,8 @@ const CERCA=(function(){
       tutteP.forEach(w=>{ if(nw<6&&sensi(w).includes(Q)) parola(w); });
       tutteP.forEach(w=>{ if(nw<6&&sensi(w).some(x=>x.startsWith(Q))) parola(w); }); }
     const G=window.OKU_GRAM||[]; let ng=0;
-    for(const g of G){ if(ng>=5) break; if(norm(g.s).includes(Q)||norm(g.it).includes(Q)){
-      add("Grammatica",g.s,"N"+g.lv+(g.it?" · "+g.it.slice(0,60):""),()=>{ try{ DZ.go({mode:"grammatica",q:g.s,open:0}); }catch(e){} setView("jisho"); },true); ng++; } }
+    for(const g of G){ if(ng>=5) break; if(norm(g.s).includes(Q)||norm(SCHEMA(g.s)).includes(Q)||norm(SC.gram(g)).includes(Q)){
+      add("Grammatica",SCHEMA(g.s),"N"+g.lv+(SC.gram(g)?" · "+SC.gram(g).slice(0,60)+"…"+(SC.gramBozza(g)?" (bozza)":""):""),()=>{ try{ DZ.go({mode:"grammatica",q:SCHEMA(g.s),open:0}); }catch(e){} setView("jisho"); },true); ng++; } }
     const L=window.OKU_LETTURE||{}; let nl=0;
     ["aozora","nict"].forEach(src=>(L[src]||[]).forEach(x=>{ if(nl>=5) return;
       if(x.t.includes(q)||(x.a||"").includes(q)||(x.tk||"").includes(q)||norm(x.te).includes(Q)){

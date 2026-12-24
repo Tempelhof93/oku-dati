@@ -85,7 +85,7 @@ registro in `work/aggiornamento.log`. Per toglierla: `schtasks /Delete /TN "Oku 
 | Canzoni e filastrocche: 唱歌, 童謡, 民謡, 子守唄 | `canzoni.py` → `data/canzoni/` | Aozora (NDC K911) + Wikisource (「文部省唱歌」, 「歌詞」) | 221 testi interi, furigana originali |
 | Calendario: 二十四節気, 七十二候, 雑節 | `calendario.py` → `data/calendario/` | tabelle degli articoli Wikipedia | 24 + 72 + 13, tutti con lettura |
 | Prefetture come snodo | `prefetture.py` → `data/geografia/` | Wikipedia (lettura, regione dalle categorie) + Wikidata (capoluogo, popolazione, superficie) | 47 prefetture, 2.655 collegamenti a temi, dialetti NINJAL, canzoni |
-| Origine dei kanji (字源) | `jigen.py` → `data/kanji-origine.js` | Wikizionario ja | 1.667 kanji su 2.538 (N5 tutti, N4 165/166, N1 663/1232) |
+| Origine dei kanji (字源) | `jigen.py` → `data/kanji-origine.js` | Wikizionario ja | 1.685 kanji su 2.598 (N5 tutti, N4 165/166, N3 342/367, N2 320/367, N1 663/1232); per altri 807 c'è l'origine in inglese dal Wikizionario inglese (`jigen_en.py`) |
 
 Avvertenze:
 - **Canzoni**: circa 3 su 4 sono in kana storici o caratteri antichi (旧仮名, 旧字); `grafia` lo dice testo per testo. Quasi tutte hanno furigana originali, ma con i soli kanji JLPT metà risultano «oltre N1».
@@ -97,6 +97,8 @@ Avvertenze:
 - **Kanji fuori lista** (2026-11-29): i 327 kanji (分, 的, 可…) sono ora un'estensione di KJ, separata:
   `data/estensione/kanji-est.js` (KJ_EST, COMP_EST, KJ_META con `lv_stimato`), tratti KanjiVG in
   `data/tratti/estensione.json`, glosse da scrivere in `glosse-kanji-estensione.tsv`.
+- **Kanji «oltre N1»** (2026-12-24): altri 60 (阪, 韓, 狼…) compaiono solo nelle parole dell'estensione; stanno nello stesso
+  file con livello 0. In tutto i kanji fuori lista sono 387.
 - **Audio umano scaricato**: `audio_scarica.py` è pronto (Opus 32 kbps, silenzi tolti, volume uniformato), ma
   upload.wikimedia.org rallenta i client senza contatto nello User-Agent (Retry-After 600 s dopo 4 file).
   Fermato. Per procedere serve un contatto nello User-Agent (decisione di Giorgio); intanto l'indice con gli URL

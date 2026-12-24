@@ -45,6 +45,11 @@ def estensione() -> list[tuple[str, str, int]]:
     return [(b["k"], b["r"], b["lv"]) for n in EST_LIVELLI for b in records(est_file(n), "BANK_EST")]
 
 
+def kanji_oltre() -> set[str]:
+    """Kanji che compaiono nelle parole dell'estensione (compresi quelli fuori da ogni lista: 阪, 韓, 狼…)."""
+    return {c for k, _, _ in estensione() for c in k if "㐀" <= c <= "鿿"}
+
+
 def tutte() -> list[tuple[str, str, int, bool]]:
     """(scrittura, lettura, livello, è_estensione); una parola Waller ha la precedenza."""
     seen, out = set(), []

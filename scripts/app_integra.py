@@ -23,6 +23,7 @@ CULTURA_JS = (Path(__file__).parent / "app_cultura.js").read_text(encoding="utf-
 CULTURA_CSS = (Path(__file__).parent / "app_cultura.css").read_text(encoding="utf-8")
 UTENTE_JS = (Path(__file__).parent / "app_utente.js").read_text(encoding="utf-8")
 SITO_CLAUDE_JS = (Path(__file__).parent / "app_sito_claude.js").read_text(encoding="utf-8")
+NUVOLA_JS = (Path(__file__).parent / "app_nuvola.js").read_text(encoding="utf-8")
 SCRITTOIO_JS = (Path(__file__).parent / "app_scrittoio.js").read_text(encoding="utf-8")
 STUDIO_JS = (Path(__file__).parent / "app_studio.js").read_text(encoding="utf-8")
 STUDIO_CSS = (Path(__file__).parent / "app_studio.css").read_text(encoding="utf-8")
@@ -122,7 +123,7 @@ const DZ=(function(){
     return w.m||SC.glossa(w.k,w.r)||bankM[w.k]||w.mb||""; };   /* la glossa: dei dati, dello Scrittoio, del banco N5, poi la bozza */
   /* la glossa viene da una bozza di Claude (nessuna glossa dell'autore per questa parola) */
   const bozza=w=>!!w.mb&&!(w.m||SC.glossa(w.k,w.r)||bankM[w.k]);
-  const BZ='<i class="dz-bz" title="glossa in bozza, scritta da Claude: da rivedere nello Scrittoio">bozza</i>';
+  const BZ='<i class="dz-bz" title="bozza scritta da Claude: da rivedere nello Scrittoio">bozza</i>';
   const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z"/>'+
     '<path d="M15.8 9.1a4 4 0 0 1 0 5.8"/><path d="M18.4 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>';
   function ruby(w){
@@ -262,19 +263,19 @@ const DZ=(function(){
       app.innerHTML='<section class="panel glass"><h1>文法</h1><p class="kicker dots">Carico la grammatica</p></section>';
       LOADJS("grammatica").then(()=>{ if(view==="jisho") draw(); }).catch(()=>{}); return; }
     const lv=parseInt(grp.replace(/\D/g,""),10)||1, Q=q.toLowerCase();
-    const list=OKU_GRAM.filter(g=>q?(g.s.toLowerCase().includes(Q)||g.ex.some(e=>e[0].includes(q))):g.lv===lv);
+    const list=OKU_GRAM.filter(g=>q?(g.s.toLowerCase().includes(Q)||SCHEMA(g.s).toLowerCase().includes(Q)||SC.gram(g).toLowerCase().includes(Q)||g.ex.some(e=>e[0].includes(q))):g.lv===lv);
     let h='<section class="panel glass"><h1>文法</h1><p class="kicker">'+(q?"«"+esc(q)+"» · "+list.length+" punti"
       :"N"+lv+" · "+list.length+" punti grammaticali")+'</p>';
-    h+=list.map((g,i)=>'<button class="dz-row'+(gopen===i?" on":"")+'" data-gi="'+i+'"><span class="dz-k">'+esc(g.s)+
-      '</span><span class="dz-r">N'+g.lv+'</span><span class="dz-m">'+(g.it?esc(g.it.slice(0,80)):g.ex.length+" esempi")+
-      '</span></button>'+(gopen===i?'<div class="dz-card">'+(g.it?'<p class="dz-gl">'+esc(g.it)+'</p>'
+    h+=list.map((g,i)=>{ const sp=SC.gram(g), bz=SC.gramBozza(g)?' '+BZ:""; return '<button class="dz-row'+(gopen===i?" on":"")+'" data-gi="'+i+'"><span class="dz-k">'+esc(SCHEMA(g.s))+
+      '</span><span class="dz-r">N'+g.lv+bz+'</span><span class="dz-m">'+(sp?esc(sp.length>80?sp.slice(0,80)+"…":sp):g.ex.length+" esempi")+
+      '</span></button>'+(gopen===i?'<div class="dz-card">'+(sp?'<p class="dz-gl">'+esc(sp)+bz+'</p>'
         :'<p class="dz-s">Spiegazione italiana da scrivere.</p>')+(g.ex.length?'<div class="dz-ex">'+g.ex.map(e=>
         '<p><span class="dz-ja">'+esc(e[0])+'</span>'+(e[1]?'<br><span class="dz-tr">'+(e[2]==="en"?enTag:"")+esc(e[1])+
         '</span>':"")+'<br><small>'+fonte(e)+'</small></p>').join("")+'</div>'
         :'<p class="dz-s">Nessuna frase d\'esempio trovata.</p>')+(TOMO.attivo()?'<p><button class="btn quiet" data-tomog="'+i+
-        '">Chiedi a un amico giapponese</button></p>':"")+'</div>':"")).join("");
+        '">Chiedi a un amico giapponese</button></p>':"")+'</div>':""); }).join("");
     h+='<p class="foot">Schema e livello dalla lista di grammatica del progetto Japanese Language Data (bozza, '+
-      'CC BY-SA 4.0); esempi da Tatoeba (CC BY 2.0 FR). Le spiegazioni sono da scrivere.</p></section>';
+      'CC BY-SA 4.0); esempi da Tatoeba (CC BY 2.0 FR). Le spiegazioni segnate «bozza» sono scritte da Claude e aspettano la revisione nello Scrittoio.</p></section>';
     app.innerHTML=h;
     app.querySelectorAll("[data-gi]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.gi; gopen=gopen===i?null:i; draw(); });
     app.querySelectorAll("[data-tomog]").forEach(b=>b.onclick=e=>{ e.stopPropagation();
@@ -348,7 +349,7 @@ const DZ=(function(){
       Promise.all(groups().map(([g])=>load(g).catch(()=>null))).then(draw); };
     try{ linkAll(app); }catch(e){}
   }
-  return {start,nav,wireNav,draw,go,tono,glossa:itOf,bozza,BZ,sub:()=>mode==="esercizio"?qkind:mode};
+  return {start,nav,wireNav,draw,go,tono,play,glossa:itOf,bozza,BZ,sub:()=>mode==="esercizio"?qkind:mode};
 })();
 
 """
@@ -366,6 +367,20 @@ CSS = r"""
 .dz-r{font-family:var(--mincho);font-size:.84rem;color:var(--ink-3)}
 .dz-m{font-size:.88rem;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .dz-bz{font-style:normal;font-size:.62rem;color:var(--ink-2);border:1px dashed var(--line);border-radius:4px;padding:0 .25rem;margin-left:.25rem;vertical-align:.1em}
+/* lo Scrittoio a gruppi: più bozze insieme, da scorrere e confermare */
+.sc-in textarea,.sc-r textarea{width:100%;box-sizing:border-box;border:1px solid var(--line-2);background:var(--glass-2);color:var(--ink);
+  font:inherit;font-size:1rem;line-height:1.5;border-radius:10px;padding:.55rem .7rem;resize:vertical;min-height:6.5rem}
+.sc-r{display:grid;grid-template-columns:minmax(7rem,12rem) 1fr auto;gap:.2rem .8rem;align-items:center;border-top:1px solid var(--line-2);padding:.5rem 0}
+.sc-r>.sc-rt{min-width:0;overflow-wrap:anywhere}
+.sc-r>.sc-rt b{font-weight:500;font-size:1.15rem}
+.sc-r>.sc-rt small{display:block;color:var(--ink-3);font-size:.78rem}
+.sc-r>.sc-rn{grid-column:1/-1;margin:0;font-size:.78rem;color:var(--ink-3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sc-r input{width:100%;box-sizing:border-box;min-width:0;border:1px solid var(--line-2);background:var(--glass-2);color:var(--ink);font:inherit;
+  font-size:1rem;border-radius:10px;padding:.45rem .6rem}
+.sc-r input:focus-visible,.sc-r textarea:focus-visible,.sc-in textarea:focus-visible{outline:2px solid var(--ai);outline-offset:1px}
+.sc-r.sc-no input,.sc-r.sc-no textarea{text-decoration:line-through;color:var(--ink-3)}
+.sc-r .cbtn[aria-pressed=true]{color:var(--ai);border-color:var(--ai)}
+@media (max-width:560px){ .sc-r{grid-template-columns:1fr auto} .sc-r>.sc-rt{grid-column:1/-1} }
 .dz-en{font-style:normal;font-size:.64rem;color:var(--ink-3);border:1px solid var(--line-2);border-radius:4px;
   padding:0 .25rem;margin-right:.15rem;vertical-align:.1em}
 .dz-card{border:1px solid var(--line-2);background:var(--glass-2);border-radius:13px;padding:.85rem .95rem;
@@ -546,15 +561,22 @@ PATCHES = [
     # fra la copia di questo browser e quella online vince la più recente (prima: quella con più risposte, e il
     # percorso, il dizionario e lo Scrittoio non contano come risposte)
     ('  function save(){ stamp++; localSoon(); dirty=true;', '  function save(){ stamp++; data.updated=Date.now(); localSoon(); dirty=true;'),
-    ('    try{ await db.doc("progress/main").set(Object.assign({},data,{updated:Date.now()})); }catch(e){}\n',
-     '    try{ await db.doc("progress/main").set(Object.assign({},data,{updated:data.updated||Date.now()})); }\n'
-     '    catch(e){ dirty=true; saving=false; return; }   /* si riprova alla prossima modifica o alla prossima apertura */\n'),
-    ('        /* il più avanzato dei due vince, sul totale delle risposte */\n'
-     '        if((remote.total||0)>=(data.total||0)){',
-     '        /* vince la più recente; senza data (copie vecchie), quella con più risposte */\n'
-     '        const la=remote.updated||0;\n'
-     '        if(BASE&&la&&la<=BASE){ if(la<BASE||dirty){ dirty=true; flush(); } }\n'
-     '        else if(BASE&&la||(remote.total||0)>=(data.total||0)){'),
+    # (il resto del salvataggio online sull'artifact è in scripts/app_nuvola.js)
+    ('  async function flush(){\n'
+     '    if(!db||saving||!dirty) return; saving=true; dirty=false;\n'
+     '    try{ await db.doc("progress/main").set(Object.assign({},data,{updated:Date.now()})); }catch(e){}\n'
+     '    saving=false; if(dirty) flush();\n'
+     '  }\n', NUVOLA_JS),
+    ('    if(!db) return;\n    try{\n'
+     '      const s=await db.doc("progress/main").get();\n'
+     '      if(s&&s.exists&&s.data){\n'
+     '        const remote=norm(s.data);\n'
+     '        /* il più avanzato dei due vince, sul totale delle risposte */\n'
+     '        if((remote.total||0)>=(data.total||0)){ data=remote; local(); notify(); }\n'
+     '        else save();\n'
+     '      }\n'
+     '    }catch(e){}\n',
+     '    if(!db) return;\n    try{ await allinea(); }catch(e){}   /* non si è letto: si riprova al primo salvataggio, prima di scrivere */\n'),
     # la data della copia locale all'apertura: quello che si salva mentre la copia online arriva non la rende «più recente»
     ('  function local(){ try{ localStorage.setItem("n5ex3",JSON.stringify(data)); }catch(e){} }',
      '  const BASE=data.updated||0;\n  function local(){ try{ localStorage.setItem("n5ex3",JSON.stringify(data)); }catch(e){} }'),

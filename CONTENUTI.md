@@ -1,6 +1,6 @@
 # Contenuti raccolti per Oku
 
-Generato da `scripts/riepilogo.py` il 2026-11-29. Fonti e licenze: `CATALOGO-FONTI.md`, `LICENZE.md`.
+Generato da `scripts/riepilogo.py` il 2026-12-24. Fonti e licenze: `CATALOGO-FONTI.md`, `LICENZE.md`.
 
 Le colonne N5…N1 sono **cumulative**: quante voci si leggono conoscendo i kanji fino a quel livello. «oltre» = contiene almeno un kanji fuori dalle liste JLPT.
 
@@ -49,9 +49,9 @@ Le colonne N5…N1 sono **cumulative**: quante voci si leggono conoscendo i kanj
 ## Collegamenti ai kanji e al vocabolario
 
 - Parole con frasi d'esempio verificate (Tatoeba): **13322**
-- Kanji con ordine dei tratti (KanjiVG): N5 79, N4 166, N3 367, N2 367, N1 1232, estensione 325
-- Kanji con origine (字源, Wikizionario): **1667**
+- Kanji con ordine dei tratti (KanjiVG): N5 79, N4 166, N3 367, N2 367, N1 1232, estensione 385
+- Kanji con origine (字源, Wikizionario): **1685**
 - Prefetture collegate a temi, dialetti e canzoni: 47 prefetture, **2655** collegamenti
-- Estensione dei kanji (KJ_EST, livello stimato): **327** kanji
+- Estensione dei kanji (KJ_EST, livello stimato): **387** kanji
 - Testo di consultazione in italiano (Wikipedia it, solo per chi scrive): **1694** voci
 - Kanji che compaiono in almeno un tema: **3666**. I più trasversali: 大(23 temi) 子(23 temi) 日(24 temi) 山(24 temi) 三(23 temi) 小(20 temi) 人(23 temi) 本(23 temi) 中(22 temi) 一(22 temi) 水(20 temi) 天(21 temi) 神(21 temi) 田(21 temi) 国(22 temi)

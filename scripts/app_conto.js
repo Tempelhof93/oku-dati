@@ -54,14 +54,14 @@ const CONTO=(function(){
   function preparaAdmin(){
     document.body.classList.toggle("admin",admin());
     if(!admin()) return;
-    const d=ST.d(); if(d.pc&&d.pc.sbloccato) return;
+    const d=ST.d(); if(d.pc&&d.pc.sbloccato&&d.pc.sblocco>=2) return;   /* 2: anche le lezioni N4–N1 */
     sblocca().catch(()=>{});
   }
   async function sblocca(){
-    await Promise.all(["kana","grammatica"].map(n=>LOADJS(n).catch(()=>null)));
+    await Promise.all(["kana","grammatica","percorso"].map(n=>LOADJS(n).catch(()=>null)));
     const d=ST.d(); if(!d.prof) d.prof={}; d.prof.lv=1;
     try{ MICHI.sblocca(); }catch(e){}
-    d.pc=d.pc||{}; d.pc.sbloccato=Date.now(); ST.save();
+    d.pc=d.pc||{}; d.pc.sbloccato=Date.now(); d.pc.sblocco=2; ST.save();
   }
 
   /* ---------- la sezione in «Dati e dispositivi» ---------- */
@@ -128,7 +128,7 @@ const CONTO=(function(){
     on("ct_cambia",async()=>{ try{ await api("POST","/account/password",{attuale:$("ct_old").value,nuova:$("ct_new").value}); st("Password cambiata."); }
       catch(e){ st(errore(e)); } });
     on("ct_sblocca",()=>{ sblocca().then(()=>{ st("Tutto sbloccato."); }); });
-    on("ct_azzera",()=>{ try{ const d=ST.d(); d.pc={sbloccato:Date.now()}; ST.save(); st("Percorso azzerato."); }catch(e){} });
+    on("ct_azzera",()=>{ try{ const d=ST.d(); d.pc={sbloccato:Date.now(),sblocco:2}; ST.save(); st("Percorso azzerato."); }catch(e){} });
     let ruolo="studente";
     document.querySelectorAll("[data-nr]").forEach(b=>b.onclick=()=>{ ruolo=b.dataset.nr;
       document.querySelectorAll("[data-nr]").forEach(x=>x.classList.toggle("on",x===b)); });

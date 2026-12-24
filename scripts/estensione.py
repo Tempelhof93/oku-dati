@@ -236,17 +236,25 @@ def main():
                 "; ".join(c.kd2.get(ch, {}).get("en", [])), c.kd2.get(ch, {}).get("freq") or "",
                 c.kd2.get(ch, {}).get("tratti") or "", " ".join(uso[ch][:6]), len(uso[ch]), ""]
                for ch, lv in fuori.items()])
+    # …più i kanji che servono solo alle parole dell'estensione (阪, 韓, 狼…): nessuna lista li usa, livello 0 = oltre N1
+    in_liste = set(c.wk) | set(fuori)
+    uso_est = defaultdict(list)
+    for b in bank:
+        for ch in dict.fromkeys(KANJI_RE.findall(b["k"])):
+            if ch not in in_liste:
+                uso_est[ch].append(b["k"])
+    oltre = {ch: 0 for ch in uso_est}
     # …e la loro estensione di KJ (separata: KJ_EST), con livello STIMATO = lista più facile che li usa
     KJ, META, COMP, COMP_SRC = {}, {}, {}, {}
-    for ch, lv in sorted(fuori.items(), key=lambda kv: (-kv[1], c.kd2.get(kv[0], {}).get("freq") or 9999, kv[0])):
+    for ch, lv in sorted({**fuori, **oltre}.items(), key=lambda kv: (-kv[1], c.kd2.get(kv[0], {}).get("freq") or 9999, kv[0])):
         x = c.kd2.get(ch)
         if not x:
             continue   # un kanji assente da KANJIDIC2 non si inventa
         KJ[ch] = [0, glosse.kanji(build.G, ch), lv]
         META[ch] = {"src": build.S_KD2, "lv_src": "stima: lista Waller più facile che usa il kanji in una parola "
-                                                  f"({build.S_WV})", "lv_stimato": True, "en": x["en"], "on": x["on"],
+                                                  f"({build.S_WV})" if lv else "fuori da tutte le liste: solo in parole dell'estensione", "lv_stimato": True, "en": x["en"], "on": x["on"],
                     "kun": x["kun"], "tratti": x["tratti"], "grado": x["grado"], "freq": x["freq"],
-                    "jlpt_old": x["jlpt_old"], "parole_waller": uso[ch][:8]}
+                    "jlpt_old": x["jlpt_old"], "parole_waller": uso[ch][:8], **({} if lv else {"parole_estensione": uso_est[ch][:8]})}
         if ch in c.krad:
             COMP[ch], COMP_SRC[ch] = c.krad[ch], build.S_KRAD
     s = header("estensione dei kanji (usati nelle parole Waller, fuori dalle liste dei kanji)",
@@ -270,7 +278,7 @@ def main():
               ["kanji", "on", "kun", "significato_en", "frequenza_rango", "tratti", "livello_stimato",
                "parole_waller", "livello_tuo (se diverso)", "glossa_it"],
               [[k, "、".join(META[k]["on"]), "、".join(META[k]["kun"]), "; ".join(META[k]["en"]), META[k]["freq"] or "",
-                META[k]["tratti"], f"N{KJ[k][2]}", " ".join(META[k]["parole_waller"][:4]), "", KJ[k][1]] for k in KJ])
+                META[k]["tratti"], f"N{KJ[k][2]}" if KJ[k][2] else "oltre N1", " ".join((META[k]["parole_waller"] or META[k].get("parole_estensione", []))[:4]), "", KJ[k][1]] for k in KJ])
     # componenti nuovi: quelli non già in coda né usati dai kanji N5/N4 (già glossati in Oku)
     cq = ROOT / "data" / "comp-glosse-da-scrivere.tsv"
     queued = {l.split("\t", 1)[0] for l in cq.read_text(encoding="utf-8").splitlines()[1:]} if cq.exists() else set()
@@ -287,6 +295,7 @@ def main():
                for p, ks in sorted(new_comp.items(), key=lambda kv: (-len(kv[1]), kv[0]))])
     L.append(f"\nKanji usati nelle parole Waller ma assenti dalle liste Waller dei kanji: **{len(fuori)}** "
              f"({' '.join(f'N{n} {sum(1 for v in fuori.values() if v == n)}' for n in (5, 4, 3, 2, 1))}). "
+             f"Kanji usati solo nelle parole dell'estensione (oltre N1): **{len(oltre)}**. "
              f"Per il livello di lettura valgono la lista più facile che li usa. Estensione di KJ: **{len(KJ)}** in "
              f"`data/estensione/kanji-est.js` (KJ_EST, COMP_EST {len(COMP)}), glosse da scrivere in "
              f"`glosse-kanji-estensione.tsv`, componenti nuovi {len(new_comp)} in `comp-glosse-estensione.tsv`. "

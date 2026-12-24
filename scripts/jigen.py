@@ -25,6 +25,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build import load_waller_kanji  # noqa: E402
 from temi import kanji_fuori_liste  # noqa: E402
+from vocabolario import kanji_oltre  # noqa: E402
 from wikt_accento import wt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -76,7 +77,7 @@ def clean(s: str) -> str:
 def main():
     wk = load_waller_kanji()
     extra = kanji_fuori_liste()
-    chars = sorted(set(wk) | set(extra))
+    chars = sorted(set(wk) | set(extra) | kanji_oltre())
     pages = json.loads(CACHE.read_text(encoding="utf-8")) if CACHE.exists() else {}
     todo = [c for c in chars if c not in pages]
     print(f"kanji: {len(chars)} · pagine da scaricare: {len(todo)}", flush=True)
@@ -105,7 +106,7 @@ def main():
         else:
             tipo_alt = []
         comps = list(dict.fromkeys(x for x in re.findall(r"「(.)」", txt) if x != c))
-        out[c] = {"tipo": tipo, **({"tipo_alternativo": tipo_alt} if tipo_alt else {}), "componenti": comps, "testo": txt, "lv": wk.get(c) or f"fuori lista (lettura N{extra[c]})",
+        out[c] = {"tipo": tipo, **({"tipo_alternativo": tipo_alt} if tipo_alt else {}), "componenti": comps, "testo": txt, "lv": wk.get(c) or (f"fuori lista (lettura N{extra[c]})" if c in extra else "oltre N1"),
                   "src": f"jawt:{TODAY}", "url": f"https://ja.wiktionary.org/wiki/{c}"}
         tipi[tipo or "non indicato"] += 1
     s = ("// Oku — origine dei kanji (字源)\n// Generato da scripts/jigen.py: NON modificare a mano.\n"

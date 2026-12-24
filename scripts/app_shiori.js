@@ -50,6 +50,7 @@ const SHIORI=(function(){
         "quello che avevi fissato si riprende in pochi minuti, se non lo si lascia andare oltre."); chiusa=["おかえりなさい","bentornato"]; }
       const sr=serie(); if(sr>=3) righe.push(sr+" giorni di fila. È questo, più del talento, che fa imparare una lingua.");
       if(kd) righe.push("Hai <b>"+kd+" kana</b> da ripassare oggi: due minuti, e si va avanti.");
+      const ld=MICHI.dovute(); if(ld) righe.push("Tornano <b>"+ld+(ld===1?" lezione":" lezioni")+"</b> che avevi superato: un ripasso breve, prima della lezione nuova.");
       if(S&&S.due) righe.push("Ci sono anche <b>"+S.due+" carte</b> dei volumi in scadenza, negli Esercizi.");
       const dk=deboli("kana").slice(0,3);
       if(dk.length) righe.push("Nel mio taccuino: ti confondi con <span class=\"jp\">"+dk.map(esc).join(" · ")+"</span>. Le riprendo nei ripassi finché "+
@@ -61,6 +62,8 @@ const SHIORI=(function(){
         if(l) righe.push("L'ultima verifica di «"+esc(l.t)+"» si è fermata al "+v[1]+"%: rifalla prima di andare avanti, ora la sai meglio."); }
       if(fatto.hver&&!fatto.k1) righe.push("L'hiragana è tuo. Il katakana ha gli stessi suoni: andrà più veloce.");
       if(fatto.kver&&!fatto.v1l1) righe.push("Il kana è finito: da qui in poi i kanji, sei per lezione, con le parole che li usano.");
+      if(fatto.v8let&&!fatto.n4u1l1) righe.push("Gli otto volumi sono finiti: l'N5 è alle spalle. Da qui le lezioni hanno più parole e più grammatica; "+
+        "quelle che superi tornano da sole in ripasso, sempre più di rado.");
       if(nx) righe.push("Oggi: <b>"+esc(nx.t)+"</b>.");
       if(!chiusa) chiusa=dk.length||dj.length?["ゆっくりでいいですよ","con calma va bene"]:sr>=3?["よくできました","ben fatto"]:["がんばって","forza"];
     }
@@ -93,7 +96,7 @@ const SHIORI=(function(){
     return ["Nome: "+(p.name||"non indicato")+". Livello scelto: N"+(p.lv||5)+".",
       perche?"Studia per: "+perche+".":"", p.note?"Di sé ha scritto: «"+String(p.note).slice(0,300)+"».":"",
       "Scritture: "+scritture+".",
-      kanji.length?"Kanji già studiati nel percorso ("+kanji.length+"): "+kanji.join(""):"Nessun kanji studiato nel percorso.",
+      kanji.length?"Kanji già studiati nel percorso ("+kanji.length+(kanji.length>400?", gli ultimi 400":"")+"): "+kanji.slice(-400).join(""):"Nessun kanji studiato nel percorso.",
       "Lezioni completate: "+fatte.length+(fatte.length?" (ultime: "+fatte.slice(-4).map(l=>l.t).join("; ")+")":"")+".",
       cur?"Adesso è nella lezione: «"+cur.t+"».":nx?"Prossima lezione: «"+nx.t+"».":"",
       deboli().length?"Errori ricorrenti nel taccuino: "+deboli().slice(0,8).join(", ")+".":""].filter(Boolean).join("\n");

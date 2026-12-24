@@ -19,7 +19,7 @@ const KANJI_NOTI=s=>{ let lv=5; try{ lv=LV(); }catch(e){}
 function OKU_VUOTI(d){
   if(!d) return true;
   const n=o=>o&&typeof o==="object"?Object.keys(o).length:0, sc=d.sc||{}, pc=d.pc||{}, sh=d.shiori||{};
-  return !((d.prof||{}).name)&&!d.total&&![d.items,d.srs,d.lex,d.note,d.dz,d.letto,sc.p,sc.k,sc.ac,sc.rv,pc.fatto,pc.kb,sh.chat,sh.err].some(n);
+  return !((d.prof||{}).name)&&!d.total&&![d.items,d.srs,d.lex,d.note,d.dz,d.letto,sc.p,sc.k,sc.ac,sc.rv,sc.g,pc.fatto,pc.kb,sh.chat,sh.err].some(n);
 }
 /* l'ultimo salvataggio, mentre la pagina si chiude. Il browser lo garantisce («keepalive») solo sotto i 64 KB: sopra
    si prova lo stesso senza garanzia. «ok» parte solo se è arrivato: fino ad allora i progressi restano da salvare. */
